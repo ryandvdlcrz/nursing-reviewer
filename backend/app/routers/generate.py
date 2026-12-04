@@ -10,6 +10,7 @@ from app.config import settings
 from app.database import get_db
 from app.models import GenerationLog
 from app.services.gemini import (
+    MAX_QUESTIONS,
     GeminiBadOutputError,
     GeminiBusyError,
     generate_drafts,
@@ -74,7 +75,7 @@ def usage(db: Session = Depends(get_db)):
 @router.post("/from-image", response_model=GenerateOut)
 def generate_from_image(
     file: UploadFile = File(...),
-    num_questions: int = Form(5, ge=1, le=10),
+    num_questions: int | None = Form(default=None, ge=1, le=MAX_QUESTIONS),
     db: Session = Depends(get_db),
 ):
     current = get_usage(db)

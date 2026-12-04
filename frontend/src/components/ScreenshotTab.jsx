@@ -9,7 +9,6 @@ const primaryButton =
   'rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60'
 
 const LETTERS = 'ABCDEF'
-const COUNTS = [3, 5, 8, 10]
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
 let nextDraftId = 1
@@ -38,7 +37,6 @@ function validate(draft) {
 
 export default function ScreenshotTab({ subjectId }) {
   const [image, setImage] = useState(null)
-  const [count, setCount] = useState(5)
   const [usage, setUsage] = useState(null)
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState('')
@@ -101,7 +99,6 @@ export default function ScreenshotTab({ subjectId }) {
     try {
       const form = new FormData()
       form.append('file', image.file)
-      form.append('num_questions', String(count))
       const data = await api('/generate/from-image', { method: 'POST', body: form })
       setUsage(data.usage)
       setDrafts(data.drafts.map(toDraft))
@@ -194,7 +191,8 @@ export default function ScreenshotTab({ subjectId }) {
         <div className="rounded-2xl border border-line bg-surface-2 p-4 text-sm text-muted">
           <p className="font-semibold text-ink">For the best results</p>
           <ul className="mt-1 list-disc space-y-1 pl-5">
-            <li>Use a clear, cropped screenshot with one topic.</li>
+            <li>Use a clear, cropped screenshot of notes, slides, or a question.</li>
+            <li>Question count is chosen automatically based on your image (up to 10).</li>
             <li>Busy slides with lots of small text give weaker questions.</li>
             <li>Do not upload anything with personal information.</li>
           </ul>
@@ -223,24 +221,6 @@ export default function ScreenshotTab({ subjectId }) {
             <input type="file" accept="image/*" onChange={onPick} className="sr-only" />
           </label>
         )}
-
-        <div>
-          <label htmlFor="question-count" className={labelClass}>
-            How many questions?
-          </label>
-          <select
-            id="question-count"
-            value={count}
-            onChange={(event) => setCount(Number(event.target.value))}
-            className={`${inputClass} mt-2`}
-          >
-            {COUNTS.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-        </div>
 
         {error && (
           <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">
