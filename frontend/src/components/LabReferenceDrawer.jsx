@@ -157,7 +157,7 @@ export default function LabReferenceDrawer({ open, onClose }) {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search K+, INR, pH, Digoxin..."
               aria-label="Search lab values"
-              className="min-h-[42px] w-full rounded-xl border border-line bg-app py-2 pl-10 pr-3 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+              className="min-h-[42px] w-full rounded-xl border border-line bg-input py-2 pl-10 pr-3 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
             />
           </div>
 

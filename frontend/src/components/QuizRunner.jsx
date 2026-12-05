@@ -8,7 +8,7 @@ const LETTERS = 'ABCDEF'
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
 const primaryButton =
-  'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-50'
+  'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-50'
 const secondaryButton =
   'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink transition hover:bg-surface-2 disabled:opacity-50'
 
@@ -96,14 +96,14 @@ function Results({ result, questions, answers, timeUp, subjectMap, onExit }) {
 
   return (
     <div className="mx-auto max-w-[760px] pb-8">
-      <div className="clinical-hero-grid relative overflow-hidden rounded-3xl border border-brand/20 bg-hero-bg p-6 text-hero-ink shadow-sm sm:p-8">
-        <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full text-white/15" />
+      <div className="clinical-hero clinical-hero-grid relative overflow-hidden rounded-3xl border p-6 text-hero-ink shadow-sm sm:p-8">
+        <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full text-white/15 dark:text-brand-strong/25" />
         <div className="relative z-10 flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
           <div className="relative flex size-24 shrink-0 items-center justify-center">
             <ProgressRing percent={result.percent} size={96} stroke={8} />
           </div>
           <div className="min-w-0 flex-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider dark:border dark:border-brand-soft-border dark:bg-brand-soft dark:text-brand-strong">
               <Icon name="stethoscope" className="size-3.5" />
               {result.mode === 'mock' ? 'Mock Exam Complete' : 'Quiz Complete'}
             </span>
@@ -145,7 +145,7 @@ function Results({ result, questions, answers, timeUp, subjectMap, onExit }) {
                     <span className="flex min-w-0 items-center gap-2 font-semibold">
                       <SubjectIcon
                         subject={row.subject_name}
-                        className="size-4 shrink-0 text-brand"
+                        className="size-4 shrink-0 text-brand-strong"
                       />
                       <span className="truncate">{row.subject_name}</span>
                     </span>
@@ -219,7 +219,7 @@ function Results({ result, questions, answers, timeUp, subjectMap, onExit }) {
                   </div>
 
                   {answer.rationale && (
-                    <div className="mt-4 rounded-xl border border-line border-l-4 border-l-brand bg-brand-soft/55 p-4 text-sm">
+                    <div className="mt-4 rounded-xl border border-brand-soft-border border-l-4 border-l-brand-strong bg-brand-soft p-4 text-sm">
                       <p className="text-xs font-bold uppercase tracking-wider text-brand-strong">
                         Clinical Rationale
                       </p>
@@ -316,7 +316,7 @@ function SessionNavigatorPanel({
 
       <div className="rounded-2xl border border-line bg-surface p-4">
         <div className="flex items-center gap-3.5">
-          <ProgressRing percent={progressPercent} className="text-brand" />
+          <ProgressRing percent={progressPercent} className="text-brand-strong" />
           <div className="min-w-0 flex-1 space-y-1 text-xs">
             <p className="text-sm font-bold tabular-nums text-ink">
               {answeredCount} of {questions.length} answered
@@ -833,7 +833,7 @@ export default function QuizRunner({
             onClick={() => setDrawerOpen(true)}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink transition hover:bg-surface-2"
           >
-            <Icon name="grid" className="size-4 text-brand" />
+            <Icon name="grid" className="size-4 text-brand-strong" />
             Navigator
           </button>
           <button
@@ -968,13 +968,13 @@ export default function QuizRunner({
                       {choice}
                     </span>
                     {isCorrect && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-correct">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-correct-pill px-2.5 py-1 text-xs font-bold text-correct">
                         <Icon name="check" className="size-3.5" />
                         Correct
                       </span>
                     )}
                     {isWrongPick && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-wrong">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-wrong-pill px-2.5 py-1 text-xs font-bold text-wrong">
                         <Icon name="x" className="size-3.5" />
                         Your pick
                       </span>
@@ -1016,7 +1016,7 @@ export default function QuizRunner({
             <section
               role="status"
               aria-label="Clinical rationale"
-              className="mt-5 rounded-2xl border border-line border-l-4 border-l-brand bg-brand-soft/60 p-5 sm:p-6"
+              className="mt-5 rounded-2xl border border-brand-soft-border border-l-4 border-l-brand-strong bg-brand-soft p-5 sm:p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span

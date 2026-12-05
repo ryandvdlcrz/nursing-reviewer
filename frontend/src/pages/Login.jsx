@@ -33,16 +33,16 @@ export default function Login({ onSuccess }) {
   return (
     <main className="clinical-grid flex min-h-screen flex-col items-center justify-center gap-6 bg-app p-4 text-ink sm:p-8">
       <div className="w-full max-w-md overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
-        <header className="clinical-hero-grid relative overflow-hidden bg-hero-bg px-6 py-7 text-center text-hero-ink sm:px-10 sm:py-8">
-          <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-8 w-full text-white/20" />
+        <header className="clinical-hero clinical-hero-grid relative overflow-hidden border-b px-6 py-7 text-center text-hero-ink sm:px-10 sm:py-8">
+          <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-8 w-full text-white/20 dark:text-brand-strong/25" />
           <div className="relative z-10 flex flex-col items-center">
-            <div className="flex size-12 items-center justify-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25">
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25 dark:border dark:border-brand-soft-border dark:bg-brand-soft dark:text-brand-strong dark:ring-0">
               <Icon name="stethoscope" className="size-6" />
             </div>
             <h1 className="mt-3.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
               Thaling
             </h1>
-            <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] opacity-90">
+            <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] opacity-90 dark:text-brand-strong dark:opacity-100">
               RN Licensure Reviewer · PNLE &amp; NCLEX
             </p>
           </div>
@@ -68,7 +68,7 @@ export default function Login({ onSuccess }) {
                 onChange={(event) => setPasscode(event.target.value)}
                 placeholder="Enter your passcode"
                 autoComplete="current-password"
-                className="min-h-[48px] w-full rounded-xl border border-line bg-surface px-4 py-3.5 pr-20 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+                className="min-h-[48px] w-full rounded-xl border border-line bg-input px-4 py-3.5 pr-20 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
               />
               <button
                 type="button"
@@ -98,7 +98,7 @@ export default function Login({ onSuccess }) {
             <button
               type="submit"
               disabled={!passcode || loading}
-              className="mt-6 min-h-[50px] w-full rounded-xl bg-brand py-3.5 text-base font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
+              className="mt-6 min-h-[50px] w-full rounded-xl bg-brand py-3.5 text-base font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
             >
               {loading ? 'Signing in...' : 'Sign in'}
             </button>

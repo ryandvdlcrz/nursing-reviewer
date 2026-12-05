@@ -22,6 +22,11 @@ def list_subjects(db: Session = Depends(get_db)):
     return db.scalars(select(Subject).order_by(Subject.name)).all()
 
 
+@router.get("/{subject_id}", response_model=SubjectOut)
+def get_subject(subject_id: int, db: Session = Depends(get_db)):
+    return get_subject_or_404(db, subject_id)
+
+
 @router.post("", response_model=SubjectOut, status_code=status.HTTP_201_CREATED)
 def create_subject(data: SubjectCreate, db: Session = Depends(get_db)):
     subject = Subject(name=data.name)

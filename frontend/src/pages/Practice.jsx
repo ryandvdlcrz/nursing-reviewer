@@ -12,7 +12,7 @@ const COUNTS = {
 }
 
 const inputClass =
-  'min-h-[48px] w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+  'min-h-[48px] w-full rounded-xl border border-line bg-input px-4 py-3 text-base text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
 
 export default function Practice({ mode }) {
   const isMock = mode === 'mock'
@@ -112,7 +112,7 @@ export default function Practice({ mode }) {
         <button
           type="button"
           onClick={() => setReloadKey((value) => value + 1)}
-          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong"
+          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-hover"
         >
           Try again
         </button>
@@ -131,7 +131,7 @@ export default function Practice({ mode }) {
         </p>
         <Link
           to="/add"
-          className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong"
+          className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-hover"
         >
           Add questions
         </Link>
@@ -211,7 +211,7 @@ export default function Practice({ mode }) {
           type="button"
           onClick={start}
           disabled={starting || willGet === 0}
-          className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
+          className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
         >
           {starting ? 'Preparing session...' : isMock ? 'Start mock exam' : 'Start practice quiz'}
           {!starting && <Icon name="arrowRight" className="size-4" />}

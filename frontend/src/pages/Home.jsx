@@ -101,7 +101,145 @@ function AccuracyBar({ accuracy, answered }) {
   )
 }
 
-function SubjectCard({ subject }) {
+function SubjectRenameForm({ subject, onRenamed, onCancel }) {
+  const [nameDraft, setNameDraft] = useState(subject.name)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(event) {
+    event.preventDefault()
+    const trimmed = nameDraft.trim()
+    if (!trimmed || busy) return
+    if (trimmed === subject.name) {
+      onCancel()
+      return
+    }
+
+    setBusy(true)
+    setError('')
+    try {
+      const updated = await api(`/subjects/${subject.subject_id}`, {
+        method: 'PUT',
+        body: { name: trimmed },
+      })
+      onRenamed(updated)
+    } catch (err) {
+      setError(
+        err.status === 409
+          ? 'You already have a subject with that name.'
+          : err.message,
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-3.5 space-y-2 border-t border-line pt-3">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input
+          value={nameDraft}
+          onChange={(event) => setNameDraft(event.target.value)}
+          maxLength={100}
+          aria-label={`Rename ${subject.name}`}
+          autoFocus
+          className="min-h-[40px] flex-1 rounded-xl border border-line bg-input px-3.5 py-2 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+        />
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            disabled={!nameDraft.trim() || busy}
+            className="min-h-[40px] rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
+          >
+            {busy ? 'Saving...' : 'Save'}
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={busy}
+            className="min-h-[40px] rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="text-xs font-medium text-wrong">
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}
+
+function SubjectDeleteDialog({ subject, onDeleted, onCancel }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const hasContent = subject.cards > 0 || subject.questions > 0
+
+  async function confirmDelete() {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await api(`/subjects/${subject.subject_id}`, { method: 'DELETE' })
+      onDeleted(subject.subject_id)
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div
+      role="alertdialog"
+      aria-label={`Delete ${subject.name}?`}
+      className="mt-3.5 rounded-xl border border-wrong-border bg-wrong-bg/60 p-3.5"
+    >
+      <p className="text-sm font-bold text-ink">Delete {subject.name}?</p>
+      <p className="mt-1 text-xs text-muted">
+        {hasContent
+          ? `This permanently deletes ${plural(subject.cards, 'card')}, ${plural(subject.questions, 'question')}, and their notes. This cannot be undone.`
+          : 'This subject has no cards or questions yet. This cannot be undone.'}
+      </p>
+      {error && (
+        <p role="alert" className="mt-2 text-xs font-medium text-wrong">
+          {error}
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={confirmDelete}
+          disabled={busy}
+          className="rounded-xl bg-wrong px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60 dark:text-[#2a0d16]"
+        >
+          {busy ? 'Deleting...' : 'Yes, delete'}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={busy}
+          className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function SubjectCard({
+  subject,
+  isEditing,
+  isDeleting,
+  onStartEdit,
+  onCancelEdit,
+  onRenamed,
+  onStartDelete,
+  onCancelDelete,
+  onDeleted,
+}) {
   return (
     <article className="rounded-2xl border border-line bg-surface p-5 shadow-xs transition hover:border-brand/40">
       <div className="flex items-start justify-between gap-3">
@@ -139,6 +277,51 @@ function SubjectCard({ subject }) {
       <Link to={`/library?subject=${subject.subject_id}`} className="mt-4 block">
         <AccuracyBar accuracy={subject.accuracy} answered={subject.answered} />
       </Link>
+
+      {isEditing ? (
+        <SubjectRenameForm
+          key={subject.subject_id}
+          subject={subject}
+          onRenamed={onRenamed}
+          onCancel={onCancelEdit}
+        />
+      ) : isDeleting ? (
+        <SubjectDeleteDialog
+          key={subject.subject_id}
+          subject={subject}
+          onDeleted={onDeleted}
+          onCancel={onCancelDelete}
+        />
+      ) : (
+        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-line pt-3">
+          <Link
+            to={`/library?subject=${subject.subject_id}`}
+            className="text-xs font-semibold text-brand-strong hover:underline"
+          >
+            Open library
+          </Link>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={onStartEdit}
+              aria-label={`Rename ${subject.name}`}
+              className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-brand-strong transition hover:bg-surface-2"
+            >
+              <Icon name="edit" className="size-3.5" />
+              Rename
+            </button>
+            <button
+              type="button"
+              onClick={onStartDelete}
+              aria-label={`Delete ${subject.name}`}
+              className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-wrong-bg hover:text-wrong"
+            >
+              <Icon name="trash" className="size-3.5" />
+              Delete
+            </button>
+          </div>
+        </div>
+      )}
     </article>
   )
 }
@@ -161,6 +344,8 @@ export default function Home() {
   const [name, setName] = useState('')
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [editingId, setEditingId] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -219,6 +404,26 @@ export default function Home() {
     }
   }
 
+  function handleSubjectRenamed(updated) {
+    setSubjects((current) =>
+      [...(current ?? [])]
+        .map((s) =>
+          s.subject_id === updated.id ? { ...s, name: updated.name } : s,
+        )
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    )
+    setEditingId(null)
+    window.dispatchEvent(new Event('thaling:subjects-changed'))
+  }
+
+  function handleSubjectDeleted(subjectId) {
+    setSubjects((current) =>
+      (current ?? []).filter((s) => s.subject_id !== subjectId),
+    )
+    setDeletingId(null)
+    window.dispatchEvent(new Event('thaling:subjects-changed'))
+  }
+
   return (
     <div>
       <div>
@@ -230,12 +435,12 @@ export default function Home() {
         </p>
       </div>
 
-      <section className="clinical-hero-grid relative mt-6 overflow-hidden rounded-3xl border border-brand/20 bg-hero-bg p-6 text-hero-ink shadow-sm sm:p-8">
-        <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-white/15" />
+      <section className="clinical-hero clinical-hero-grid relative mt-6 overflow-hidden rounded-3xl border p-6 text-hero-ink shadow-sm sm:p-8">
+        <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-white/15 dark:text-brand-strong/25" />
 
         <div className="relative z-10 flex items-center justify-between gap-6">
           <div className="min-w-0 flex-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider dark:border dark:border-brand-soft-border dark:bg-brand-soft dark:text-brand-strong">
               <Icon name="stethoscope" className="size-3.5" />
               RN Board Readiness Queue
             </span>
@@ -262,21 +467,21 @@ export default function Home() {
         <div className="relative z-10 mt-6 flex flex-wrap gap-2.5">
           <Link
             to="/study"
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#5B21B6] transition hover:bg-white/90"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#5B21B6] transition hover:bg-white/90 dark:bg-brand dark:text-on-brand dark:hover:bg-brand-hover"
           >
             <Icon name="cards" className="size-4" />
             Start studying
           </Link>
           <Link
             to="/quiz"
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 dark:border-line-strong dark:bg-surface-2/80 dark:text-ink dark:hover:bg-surface-3"
           >
             <Icon name="quiz" className="size-4" />
             Practice quiz
           </Link>
           <Link
             to="/mock"
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 dark:border-line-strong dark:bg-surface-2/80 dark:text-ink dark:hover:bg-surface-3"
           >
             <Icon name="timer" className="size-4" />
             Mock exam
@@ -285,7 +490,7 @@ export default function Home() {
             <button
               type="button"
               onClick={openLabs}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 dark:border-line-strong dark:bg-surface-2/80 dark:text-ink dark:hover:bg-surface-3"
             >
               <Icon name="flask" className="size-4" />
               Lab values
@@ -361,12 +566,16 @@ export default function Home() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search nursing subjects..."
               aria-label="Search subjects"
-              className="min-h-[48px] w-full rounded-xl border border-line bg-surface py-3 pl-12 pr-4 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+              className="min-h-[48px] w-full rounded-xl border border-line bg-input py-3 pl-12 pr-4 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
             />
           </div>
           <button
             type="button"
-            onClick={() => setAdding((value) => !value)}
+            onClick={() => {
+              setAdding((value) => !value)
+              setEditingId(null)
+              setDeletingId(null)
+            }}
             className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-brand-strong transition hover:bg-surface-2"
           >
             <Icon name="plus" className="size-4" />
@@ -389,12 +598,12 @@ export default function Home() {
                 onChange={(event) => setName(event.target.value)}
                 maxLength={100}
                 placeholder="e.g., Medical-Surgical Nursing"
-                className="min-h-[48px] flex-1 rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+                className="min-h-[48px] flex-1 rounded-xl border border-line bg-input px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
               />
               <button
                 type="submit"
                 disabled={!name.trim() || saving}
-                className="min-h-[48px] rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
+                className="min-h-[48px] rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
               >
                 {saving ? 'Saving...' : 'Save subject'}
               </button>
@@ -415,7 +624,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={reload}
-                className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+                className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-hover"
               >
                 Try again
               </button>
@@ -443,7 +652,24 @@ export default function Home() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {filtered.map((subject) => (
-                <SubjectCard key={subject.subject_id} subject={subject} />
+                <SubjectCard
+                  key={subject.subject_id}
+                  subject={subject}
+                  isEditing={editingId === subject.subject_id}
+                  isDeleting={deletingId === subject.subject_id}
+                  onStartEdit={() => {
+                    setEditingId(subject.subject_id)
+                    setDeletingId(null)
+                  }}
+                  onCancelEdit={() => setEditingId(null)}
+                  onRenamed={handleSubjectRenamed}
+                  onStartDelete={() => {
+                    setDeletingId(subject.subject_id)
+                    setEditingId(null)
+                  }}
+                  onCancelDelete={() => setDeletingId(null)}
+                  onDeleted={handleSubjectDeleted}
+                />
               ))}
             </div>
           )}

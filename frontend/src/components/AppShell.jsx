@@ -60,7 +60,7 @@ function Brand({ compact = false, showText = true }) {
           >
             Thaling
           </p>
-          <p className="truncate text-[10px] font-bold uppercase tracking-[0.16em] text-brand">
+          <p className="truncate text-[10px] font-bold uppercase tracking-[0.16em] text-brand-strong">
             RN Board Reviewer
           </p>
         </div>
@@ -205,27 +205,39 @@ export default function AppShell({ onLogout }) {
             </nav>
           </div>
 
-          {!collapsed && subjects.length > 0 && (
+          {!collapsed && (
             <div className="mt-6 min-h-0 flex-1">
-              <p className="px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-                Subjects
-              </p>
-              <ul className="mt-2 max-h-44 space-y-0.5 overflow-y-auto pr-1">
-                {subjects.map((subject) => (
-                  <li key={subject.id}>
-                    <Link
-                      to={`/library?subject=${subject.id}`}
-                      className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-surface-2 hover:text-ink"
-                    >
-                      <SubjectIcon
-                        subject={subject.name}
-                        className="size-3.5 shrink-0 text-brand/80"
-                      />
-                      <span className="truncate">{subject.name}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <div className="flex items-center justify-between px-3">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+                  Subjects
+                </p>
+                <Link
+                  to="/library?tab=subjects"
+                  className="text-[11px] font-semibold text-brand-strong hover:underline"
+                >
+                  Manage
+                </Link>
+              </div>
+              {subjects.length > 0 ? (
+                <ul className="mt-2 max-h-44 space-y-0.5 overflow-y-auto pr-1">
+                  {subjects.map((subject) => (
+                    <li key={subject.id}>
+                      <Link
+                        to={`/library?subject=${subject.id}`}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-surface-2 hover:text-ink"
+                      >
+                        <SubjectIcon
+                          subject={subject.name}
+                          className="size-3.5 shrink-0 text-brand-strong/80"
+                        />
+                        <span className="truncate">{subject.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 px-3 text-xs text-muted">No subjects yet</p>
+              )}
             </div>
           )}
         </div>
@@ -240,7 +252,7 @@ export default function AppShell({ onLogout }) {
               collapsed ? 'justify-center px-2' : 'gap-3 px-3'
             }`}
           >
-            <Icon name="flask" className="size-5 shrink-0 text-brand" />
+            <Icon name="flask" className="size-5 shrink-0 text-brand-strong" />
             {!collapsed && <span className="truncate">Lab Values &amp; Vitals</span>}
           </button>
           <button
@@ -293,7 +305,7 @@ export default function AppShell({ onLogout }) {
             type="button"
             onClick={() => setLabsOpen(true)}
             aria-label="Normal lab values and vitals"
-            className="flex min-h-[44px] w-full items-center justify-center rounded-xl text-brand transition hover:bg-surface-2"
+            className="flex min-h-[44px] w-full items-center justify-center rounded-xl text-brand-strong transition hover:bg-surface-2"
           >
             <Icon name="flask" className="size-5" />
           </button>
@@ -334,7 +346,7 @@ export default function AppShell({ onLogout }) {
                 type="button"
                 onClick={() => setLabsOpen(true)}
                 aria-label="Open normal lab values"
-                className="flex size-11 items-center justify-center rounded-xl text-brand transition hover:bg-surface-2"
+                className="flex size-11 items-center justify-center rounded-xl text-brand-strong transition hover:bg-surface-2"
               >
                 <Icon name="flask" className="size-5" />
               </button>

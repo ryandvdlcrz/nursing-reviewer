@@ -18,7 +18,7 @@ const RATINGS = [
     value: 'good',
     label: 'Good',
     key: '2',
-    style: 'bg-brand text-on-brand hover:bg-brand-strong',
+    style: 'bg-brand text-on-brand hover:bg-brand-hover',
     tallyStyle: 'border border-brand/30 bg-brand-soft text-brand-strong',
   },
   {
@@ -176,7 +176,7 @@ export default function Study() {
         <button
           type="button"
           onClick={() => setReloadKey((value) => value + 1)}
-          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-hover"
         >
           Try again
         </button>
@@ -191,7 +191,7 @@ export default function Study() {
         </p>
         <Link
           to="/"
-          className="mt-6 inline-flex min-h-[48px] items-center rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-6 inline-flex min-h-[48px] items-center rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand hover:bg-brand-hover"
         >
           Back to Home
         </Link>
@@ -226,7 +226,7 @@ export default function Study() {
             <button
               type="button"
               onClick={() => setReloadKey((value) => value + 1)}
-              className="mt-3 min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+              className="mt-3 min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand hover:bg-brand-hover"
             >
               Study more
             </button>
@@ -323,7 +323,7 @@ export default function Study() {
               </p>
 
               {flipped ? (
-                <div className="mt-6 rounded-2xl border border-line border-l-4 border-l-brand bg-brand-soft/50 p-5">
+                <div className="mt-6 rounded-2xl border border-brand-soft-border border-l-4 border-l-brand-strong bg-brand-soft p-5">
                   <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-strong">
                     <Icon name="stethoscope" className="size-3.5" />
                     Nursing Answer / Intervention
@@ -363,7 +363,7 @@ export default function Study() {
             <button
               type="button"
               onClick={() => setFlipped(true)}
-              className="min-h-[50px] w-full rounded-xl bg-brand py-3.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong"
+              className="min-h-[50px] w-full rounded-xl bg-brand py-3.5 text-sm font-semibold text-on-brand transition hover:bg-brand-hover"
             >
               Show Answer
             </button>
@@ -409,7 +409,7 @@ export default function Study() {
             id="subject-filter"
             value={subjectId}
             onChange={(event) => changeSubject(event.target.value)}
-            className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+            className="min-h-[44px] rounded-xl border border-line bg-input px-4 py-2 text-sm font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
           >
             <option value="">All subjects</option>
             {subjects.map((subject) => (

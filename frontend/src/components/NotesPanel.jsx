@@ -4,7 +4,7 @@ import { api } from '../api'
 const MAX_LENGTH = 5000
 
 const inputClass =
-  'w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+  'w-full rounded-xl border border-line bg-input px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
 const smallLink = 'text-xs font-semibold text-brand-strong disabled:opacity-60'
 
 export default function NotesPanel({ targetType, targetId }) {
@@ -264,7 +264,7 @@ export default function NotesPanel({ targetType, targetId }) {
             <button
               type="submit"
               disabled={!draft.trim() || busy}
-              className="min-h-[38px] rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
+              className="min-h-[38px] rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
             >
               {busy ? 'Saving...' : 'Save note'}
             </button>

@@ -7,22 +7,28 @@
   --surface: #FFFFFF;
   --surface-2: #F1EEF9;
   --surface-3: #E6E0F5;
+  --input: #FFFFFF;
   --line: #E9E5F5;
   --line-strong: #D5CCE9;
   --ink: #1E1633;
   --muted: #5E5475;
   --brand: #6D28D9;
+  --brand-hover: #5B21B6;
   --brand-strong: #5B21B6;
   --brand-soft: #EDE9FE;
+  --brand-soft-border: #DDD6FE;
   --on-brand: #FFFFFF;
   --hero-bg: #5B21B6;
+  --hero-border: rgba(91, 33, 182, 0.20);
   --hero-ink: #FFFFFF;
   --correct: #15803D;
   --correct-bg: #DCFCE7;
   --correct-border: #86EFAC;
+  --correct-pill: #FFFFFF;
   --wrong: #BE123C;
   --wrong-bg: #FFE4E6;
   --wrong-border: #FDA4AF;
+  --wrong-pill: #FFFFFF;
   --warn: #B45309;
   --warn-bg: #FEF3C7;
   --warn-border: #FCD34D;
@@ -30,29 +36,35 @@
 }
 
 .dark {
-  --app: #12101B;
-  --surface: #1C1829;
-  --surface-2: #252036;
-  --surface-3: #302A45;
-  --line: #2F2944;
-  --line-strong: #433B5E;
-  --ink: #F3F0FA;
-  --muted: #A9A0C2;
-  --brand: #A78BFA;
+  --app: #111016;
+  --surface: #181722;
+  --surface-2: #211F2E;
+  --surface-3: #2A273B;
+  --input: #13121A;
+  --line: rgba(235, 228, 255, 0.09);
+  --line-strong: rgba(235, 228, 255, 0.16);
+  --ink: #F4F2FA;
+  --muted: #A49CB8;
+  --brand: #7C3AED;
+  --brand-hover: #6D28D9;
   --brand-strong: #C4B5FD;
-  --brand-soft: #2A2145;
-  --on-brand: #140F24;
-  --hero-bg: #241C3B;
-  --hero-ink: #F3F0FA;
-  --correct: #4ADE80;
-  --correct-bg: #132A22;
-  --correct-border: #1F513D;
-  --wrong: #FDA4AF;
-  --wrong-bg: #311621;
-  --wrong-border: #6B2138;
-  --warn: #FCD34D;
-  --warn-bg: #2D2212;
-  --warn-border: #6E4A16;
+  --brand-soft: rgba(139, 92, 246, 0.15);
+  --brand-soft-border: rgba(167, 139, 250, 0.28);
+  --on-brand: #FFFFFF;
+  --hero-bg: linear-gradient(135deg, #271C42 0%, #1B172B 60%, #161422 100%);
+  --hero-border: rgba(196, 181, 253, 0.20);
+  --hero-ink: #F4F2FA;
+  --correct: #34D399;
+  --correct-bg: rgba(16, 185, 129, 0.12);
+  --correct-border: rgba(52, 211, 153, 0.30);
+  --correct-pill: rgba(16, 185, 129, 0.20);
+  --wrong: #FB7185;
+  --wrong-bg: rgba(244, 63, 94, 0.12);
+  --wrong-border: rgba(251, 113, 133, 0.30);
+  --wrong-pill: rgba(244, 63, 94, 0.20);
+  --warn: #FBBF24;
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(251, 191, 36, 0.30);
   color-scheme: dark;
 }
 
@@ -62,22 +74,27 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+  --color-input: var(--input);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-border: var(--brand-soft-border);
   --color-on-brand: var(--on-brand);
   --color-hero-bg: var(--hero-bg);
   --color-hero-ink: var(--hero-ink);
   --color-correct: var(--correct);
   --color-correct-bg: var(--correct-bg);
   --color-correct-border: var(--correct-border);
+  --color-correct-pill: var(--correct-pill);
   --color-wrong: var(--wrong);
   --color-wrong-bg: var(--wrong-bg);
   --color-wrong-border: var(--wrong-border);
+  --color-wrong-pill: var(--wrong-pill);
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
   --color-warn-border: var(--warn-border);
@@ -96,6 +113,11 @@ body {
   overflow-x: clip;
 }
 
+.clinical-hero {
+  background: var(--hero-bg);
+  border-color: var(--hero-border);
+}
+
 .clinical-grid {
   background-image: radial-gradient(
     color-mix(in srgb, var(--brand) 13%, transparent) 1px,
@@ -104,10 +126,24 @@ body {
   background-size: 18px 18px;
 }
 
+.dark .clinical-grid {
+  background-image: radial-gradient(
+    rgba(196, 181, 253, 0.06) 1px,
+    transparent 1px
+  );
+}
+
 .clinical-hero-grid {
   background-image: radial-gradient(
     rgba(255, 255, 255, 0.14) 1px,
     transparent 1px
   );
   background-size: 20px 20px;
+}
+
+.dark .clinical-hero-grid {
+  background-image: radial-gradient(
+    rgba(196, 181, 253, 0.06) 1px,
+    transparent 1px
+  );
 }

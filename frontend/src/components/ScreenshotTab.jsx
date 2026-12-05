@@ -4,10 +4,10 @@ import { api } from '../api'
 import { prepareImage } from '../utils/image'
 
 const inputClass =
-  'min-h-[48px] w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+  'min-h-[48px] w-full rounded-xl border border-line bg-input px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
 const labelClass = 'block text-sm font-semibold'
 const primaryButton =
-  'min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60'
+  'min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60'
 
 const LETTERS = 'ABCDEF'
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`

@@ -40,7 +40,7 @@ const THEME_OPTIONS = [
   {
     id: 'dark',
     label: 'Late-Night Study',
-    desc: 'Muted slate-plum canvas to reduce eye strain',
+    desc: 'Warm obsidian canvas for late-night study',
     icon: 'moon',
   },
 ]
@@ -233,7 +233,7 @@ export default function Settings() {
             type="button"
             onClick={downloadBackup}
             disabled={exporting || importing}
-            className="min-h-[48px] rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
+            className="min-h-[48px] rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
           >
             {exporting ? 'Preparing...' : 'Download backup'}
           </button>

@@ -6,10 +6,10 @@ import ScreenshotTab from '../components/ScreenshotTab'
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
 const inputClass =
-  'min-h-[48px] w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+  'min-h-[48px] w-full rounded-xl border border-line bg-input px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
 const labelClass = 'block text-sm font-semibold'
 const primaryButton =
-  'min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60'
+  'min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60'
 
 const TABS = [
   { id: 'card', label: 'Flashcard' },
@@ -341,7 +341,7 @@ export default function Add() {
         <button
           type="button"
           onClick={() => setReloadKey((value) => value + 1)}
-          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-hover"
         >
           Try again
         </button>
@@ -360,7 +360,7 @@ export default function Add() {
         </p>
         <Link
           to="/"
-          className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-hover"
         >
           Go to Home
         </Link>

@@ -28,10 +28,10 @@ const CARD_FILTERS = [
 ]
 
 const inputClass =
-  'min-h-[48px] w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+  'min-h-[48px] w-full rounded-xl border border-line bg-input px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
 const labelClass = 'block text-sm font-semibold'
 const primaryButton =
-  'min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60'
+  'min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60'
 const secondaryButton =
   'min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60'
 
@@ -373,7 +373,7 @@ function QuestionItem({
                 {choice}
               </span>
               {isCorrect && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-xs font-bold text-correct">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-correct-pill px-2 py-0.5 text-xs font-bold text-correct">
                   <Icon name="check" className="size-3.5" />
                   Correct
                 </span>
@@ -384,7 +384,7 @@ function QuestionItem({
       </ul>
 
       {item.rationale && (
-        <div className="mt-3.5 rounded-xl border border-line border-l-4 border-l-brand bg-brand-soft/50 p-4 text-sm">
+        <div className="mt-3.5 rounded-xl border border-brand-soft-border border-l-4 border-l-brand-strong bg-brand-soft p-4 text-sm">
           <p className="text-xs font-bold uppercase tracking-wider text-brand-strong">
             Clinical Rationale
           </p>
@@ -816,13 +816,13 @@ function SubjectBar({
               maxLength={100}
               aria-label="Subject name"
               autoFocus
-              className="flex-1 rounded-xl border border-line bg-surface px-3.5 py-2 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+              className="flex-1 rounded-xl border border-line bg-input px-3.5 py-2 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
             />
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={!nameDraft.trim() || busy}
-                className="rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
+                className="rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
               >
                 {busy ? 'Saving...' : 'Save'}
               </button>
@@ -890,10 +890,287 @@ function SubjectBar({
   )
 }
 
+function CreateSubjectForm({ onCreated, onCancel }) {
+  const [name, setName] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(event) {
+    event.preventDefault()
+    const trimmed = name.trim()
+    if (!trimmed || saving) return
+
+    setSaving(true)
+    setError('')
+    try {
+      const created = await api('/subjects', {
+        method: 'POST',
+        body: { name: trimmed },
+      })
+      setName('')
+      onCreated(created)
+    } catch (err) {
+      setError(
+        err.status === 409
+          ? 'You already have a subject with that name.'
+          : err.message,
+      )
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      className="mt-4 rounded-2xl border border-line bg-surface p-4 text-left shadow-xs"
+    >
+      <label htmlFor="library-new-subject" className={labelClass}>
+        New subject name
+      </label>
+      <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
+        <input
+          id="library-new-subject"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          maxLength={100}
+          placeholder="e.g., Medical-Surgical Nursing"
+          autoFocus
+          className={inputClass}
+        />
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            disabled={!name.trim() || saving}
+            className={`${primaryButton} shrink-0`}
+          >
+            {saving ? 'Saving...' : 'Save subject'}
+          </button>
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={saving}
+              className={secondaryButton}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="mt-2 text-xs font-medium text-wrong">
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}
+
+function SubjectRenameInline({ subject, onRenamed, onCancel }) {
+  const [nameDraft, setNameDraft] = useState(subject.name)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(event) {
+    event.preventDefault()
+    const trimmed = nameDraft.trim()
+    if (!trimmed || busy) return
+    if (trimmed === subject.name) {
+      onCancel()
+      return
+    }
+
+    setBusy(true)
+    setError('')
+    try {
+      const updated = await api(`/subjects/${subject.id}`, {
+        method: 'PUT',
+        body: { name: trimmed },
+      })
+      onRenamed(updated)
+    } catch (err) {
+      setError(
+        err.status === 409
+          ? 'You already have a subject with that name.'
+          : err.message,
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-3 space-y-2 border-t border-line pt-3">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input
+          value={nameDraft}
+          onChange={(event) => setNameDraft(event.target.value)}
+          maxLength={100}
+          aria-label={`Rename ${subject.name}`}
+          autoFocus
+          className="min-h-[42px] flex-1 rounded-xl border border-line bg-input px-3.5 py-2 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+        />
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            disabled={!nameDraft.trim() || busy}
+            className="min-h-[42px] rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
+          >
+            {busy ? 'Saving...' : 'Save'}
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={busy}
+            className="min-h-[42px] rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="text-xs font-medium text-wrong">
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}
+
+function SubjectItem({
+  subject,
+  questionCount,
+  cardCount,
+  isEditing,
+  isDeleting,
+  onBrowse,
+  onStartEdit,
+  onCancelEdit,
+  onRenamed,
+  onStartDelete,
+  onCancelDelete,
+  onDeleted,
+}) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const hasContent = questionCount > 0 || cardCount > 0
+
+  async function confirmDelete() {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await api(`/subjects/${subject.id}`, { method: 'DELETE' })
+      onDeleted(subject.id)
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <article className="rounded-2xl border border-line bg-surface p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
+            <SubjectIcon subject={subject.name} className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate text-base font-bold">{subject.name}</h2>
+            <p className="text-xs font-medium tabular-nums text-muted">
+              {plural(questionCount, 'question')} · {plural(cardCount, 'card')}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            onClick={onBrowse}
+            className="rounded-xl px-3 py-1.5 text-xs font-semibold text-brand-strong transition hover:bg-surface-2"
+          >
+            Browse
+          </button>
+          <button
+            type="button"
+            onClick={onStartEdit}
+            aria-label={`Rename ${subject.name}`}
+            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-brand-strong transition hover:bg-surface-2"
+          >
+            <Icon name="edit" className="size-4" />
+            Rename
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setError('')
+              onStartDelete()
+            }}
+            aria-label={`Delete ${subject.name}`}
+            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-wrong-bg hover:text-wrong"
+          >
+            <Icon name="trash" className="size-4" />
+            Delete
+          </button>
+        </div>
+      </div>
+
+      {isEditing && (
+        <SubjectRenameInline
+          key={subject.id}
+          subject={subject}
+          onRenamed={onRenamed}
+          onCancel={onCancelEdit}
+        />
+      )}
+
+      {isDeleting && (
+        <div
+          role="alertdialog"
+          aria-label={`Delete ${subject.name}?`}
+          className="mt-4 rounded-xl border border-wrong-border bg-wrong-bg/60 p-4"
+        >
+          <p className="text-sm font-bold text-ink">Delete {subject.name}?</p>
+          <p className="mt-1 text-xs text-muted">
+            {hasContent
+              ? `This permanently deletes ${plural(cardCount, 'card')}, ${plural(questionCount, 'question')}, and their notes. This cannot be undone.`
+              : 'This subject has no cards or questions yet. This cannot be undone.'}
+          </p>
+          {error && (
+            <p role="alert" className="mt-2 text-xs font-medium text-wrong">
+              {error}
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={confirmDelete}
+              disabled={busy}
+              className="rounded-xl bg-wrong px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60 dark:text-[#2a0d16]"
+            >
+              {busy ? 'Deleting...' : 'Yes, delete'}
+            </button>
+            <button
+              type="button"
+              onClick={onCancelDelete}
+              disabled={busy}
+              className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </article>
+  )
+}
+
 export default function Library() {
   const [params, setParams] = useSearchParams()
   const rawTab = params.get('tab')
-  const tab = rawTab === 'cards' ? 'cards' : 'questions'
+  const tab =
+    rawTab === 'cards' ? 'cards' : rawTab === 'subjects' ? 'subjects' : 'questions'
   const subjectParam = params.get('subject') ?? ''
 
   const [reloadKey, setReloadKey] = useState(0)
@@ -909,6 +1186,7 @@ export default function Library() {
   const [filter, setFilter] = useState('all')
   const [editingId, setEditingId] = useState(null)
   const [deletingId, setDeletingId] = useState(null)
+  const [addingSubject, setAddingSubject] = useState(false)
   const [actionError, setActionError] = useState('')
 
   useEffect(() => {
@@ -994,6 +1272,28 @@ export default function Library() {
     })
   }, [scopedCards, query, filter])
 
+  const subjectCounts = useMemo(() => {
+    const counts = new Map()
+    for (const q of load.questions) {
+      const entry = counts.get(q.subject_id) ?? { questions: 0, cards: 0 }
+      entry.questions += 1
+      counts.set(q.subject_id, entry)
+    }
+    for (const c of load.cards) {
+      const entry = counts.get(c.subject_id) ?? { questions: 0, cards: 0 }
+      entry.cards += 1
+      counts.set(c.subject_id, entry)
+    }
+    return counts
+  }, [load.questions, load.cards])
+
+  const filteredSubjects = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    const list = subjects ?? []
+    if (!needle) return list
+    return list.filter((s) => s.name.toLowerCase().includes(needle))
+  }, [subjects, query])
+
   function updateParams(nextSubject, nextTab) {
     const next = new URLSearchParams()
     if (nextSubject) next.set('subject', nextSubject)
@@ -1012,9 +1312,10 @@ export default function Library() {
     if (nextTab === tab) return
     setEditingId(null)
     setDeletingId(null)
+    setAddingSubject(false)
     setActionError('')
     setFilter('all')
-    updateParams(selectedSubject, nextTab)
+    updateParams(nextTab === 'subjects' ? '' : selectedSubject, nextTab)
   }
 
   async function toggleQuestionBookmark(item) {
@@ -1101,6 +1402,17 @@ export default function Library() {
     setDeletingId(null)
   }
 
+  function handleSubjectCreated(created) {
+    setLoad((current) => ({
+      ...current,
+      subjects: [...(current.subjects ?? []), created].sort((a, b) =>
+        a.name.localeCompare(b.name),
+      ),
+    }))
+    setAddingSubject(false)
+    window.dispatchEvent(new Event('thaling:subjects-changed'))
+  }
+
   function handleSubjectRenamed(updated) {
     setLoad((current) => ({
       ...current,
@@ -1108,6 +1420,7 @@ export default function Library() {
         .map((s) => (s.id === updated.id ? updated : s))
         .sort((a, b) => a.name.localeCompare(b.name)),
     }))
+    setEditingId(null)
     window.dispatchEvent(new Event('thaling:subjects-changed'))
   }
 
@@ -1145,7 +1458,7 @@ export default function Library() {
         <button
           type="button"
           onClick={() => setReloadKey((value) => value + 1)}
-          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-hover"
         >
           Try again
         </button>
@@ -1153,67 +1466,111 @@ export default function Library() {
     )
   } else if ((subjects ?? []).length === 0) {
     body = (
-      <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
-        <p className="font-bold">Create a subject first</p>
+      <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-6 text-center sm:p-8">
+        <p className="font-bold">Create your first subject</p>
         <p className="mt-1 text-sm text-muted">
-          Cards and questions belong to a subject, like Pharmacology.
+          Cards and questions belong to a subject, like Pharmacology or Medical-Surgical Nursing.
         </p>
-        <Link
-          to="/"
-          className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
-        >
-          Go to Home
-        </Link>
+        <div className="mx-auto max-w-lg text-left">
+          <CreateSubjectForm onCreated={handleSubjectCreated} />
+        </div>
       </div>
     )
   } else {
-    const activeScoped = tab === 'questions' ? scopedQuestions : scopedCards
+    const activeScoped =
+      tab === 'questions'
+        ? scopedQuestions
+        : tab === 'cards'
+          ? scopedCards
+          : subjects
     const activeFiltered =
-      tab === 'questions' ? filteredQuestions : filteredCards
+      tab === 'questions'
+        ? filteredQuestions
+        : tab === 'cards'
+          ? filteredCards
+          : filteredSubjects
 
     body = (
       <>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="library-subject" className="sr-only">
-              Subject
-            </label>
-            <select
-              id="library-subject"
-              value={selectedSubject}
-              onChange={(event) => changeSubject(event.target.value)}
-              className={inputClass}
+        {tab === 'subjects' ? (
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Icon
+                name="search"
+                className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search subjects..."
+                aria-label="Search subjects"
+                className="min-h-[48px] w-full rounded-xl border border-line bg-input py-3 pl-12 pr-4 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setAddingSubject((value) => !value)
+                setEditingId(null)
+                setDeletingId(null)
+              }}
+              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-brand-strong transition hover:bg-surface-2"
             >
-              <option value="">All subjects</option>
-              {subjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {subject.name}
-                </option>
-              ))}
-            </select>
+              <Icon name="plus" className="size-4" />
+              New subject
+            </button>
           </div>
+        ) : (
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="library-subject" className="sr-only">
+                Subject
+              </label>
+              <select
+                id="library-subject"
+                value={selectedSubject}
+                onChange={(event) => changeSubject(event.target.value)}
+                className={inputClass}
+              >
+                <option value="">All subjects</option>
+                {subjects.map((subject) => (
+                  <option key={subject.id} value={subject.id}>
+                    {subject.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="relative">
-            <Icon
-              name="search"
-              className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={
-                tab === 'questions' ? 'Search questions...' : 'Search cards...'
-              }
-              aria-label={
-                tab === 'questions' ? 'Search questions' : 'Search cards'
-              }
-              className="min-h-[48px] w-full rounded-xl border border-line bg-surface py-3 pl-12 pr-4 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
-            />
+            <div className="relative">
+              <Icon
+                name="search"
+                className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={
+                  tab === 'questions' ? 'Search questions...' : 'Search cards...'
+                }
+                aria-label={
+                  tab === 'questions' ? 'Search questions' : 'Search cards'
+                }
+                className="min-h-[48px] w-full rounded-xl border border-line bg-input py-3 pl-12 pr-4 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+              />
+            </div>
           </div>
-        </div>
+        )}
 
-        {activeSubjectObj && (
+        {tab === 'subjects' && addingSubject && (
+          <CreateSubjectForm
+            onCreated={handleSubjectCreated}
+            onCancel={() => setAddingSubject(false)}
+          />
+        )}
+
+        {tab !== 'subjects' && activeSubjectObj && (
           <SubjectBar
             key={activeSubjectObj.id}
             subject={activeSubjectObj}
@@ -1224,12 +1581,12 @@ export default function Library() {
           />
         )}
 
-        <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-surface-2 p-1">
+        <div className="mt-5 grid grid-cols-3 gap-1.5 rounded-xl bg-surface-2 p-1">
           <button
             type="button"
             onClick={() => changeTab('questions')}
             aria-pressed={tab === 'questions'}
-            className={`min-h-[44px] rounded-lg py-2.5 text-sm font-semibold tabular-nums transition ${
+            className={`min-h-[44px] rounded-lg px-2 py-2.5 text-xs font-semibold tabular-nums transition sm:text-sm ${
               tab === 'questions'
                 ? 'bg-brand text-on-brand shadow-xs'
                 : 'text-muted hover:text-ink'
@@ -1241,7 +1598,7 @@ export default function Library() {
             type="button"
             onClick={() => changeTab('cards')}
             aria-pressed={tab === 'cards'}
-            className={`min-h-[44px] rounded-lg py-2.5 text-sm font-semibold tabular-nums transition ${
+            className={`min-h-[44px] rounded-lg px-2 py-2.5 text-xs font-semibold tabular-nums transition sm:text-sm ${
               tab === 'cards'
                 ? 'bg-brand text-on-brand shadow-xs'
                 : 'text-muted hover:text-ink'
@@ -1249,25 +1606,39 @@ export default function Library() {
           >
             Cards ({scopedCards.length})
           </button>
+          <button
+            type="button"
+            onClick={() => changeTab('subjects')}
+            aria-pressed={tab === 'subjects'}
+            className={`min-h-[44px] rounded-lg px-2 py-2.5 text-xs font-semibold tabular-nums transition sm:text-sm ${
+              tab === 'subjects'
+                ? 'bg-brand text-on-brand shadow-xs'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            Subjects ({subjects.length})
+          </button>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {filterOptions.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setFilter(option.id)}
-              aria-pressed={filter === option.id}
-              className={`min-h-[36px] rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                filter === option.id
-                  ? 'border-brand bg-brand text-on-brand'
-                  : 'border-line bg-surface text-muted hover:bg-surface-2 hover:text-ink'
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        {tab !== 'subjects' && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {filterOptions.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setFilter(option.id)}
+                aria-pressed={filter === option.id}
+                className={`min-h-[36px] rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  filter === option.id
+                    ? 'border-brand bg-brand text-on-brand'
+                    : 'border-line bg-surface text-muted hover:bg-surface-2 hover:text-ink'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {actionError && (
           <p role="alert" className="mt-4 text-sm font-medium text-wrong">
@@ -1288,7 +1659,7 @@ export default function Library() {
               </p>
               <Link
                 to={addLink}
-                className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+                className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-hover"
               >
                 Add content
               </Link>
@@ -1312,6 +1683,42 @@ export default function Library() {
                 </button>
               )}
             </div>
+          ) : tab === 'subjects' ? (
+            filteredSubjects.map((subject) => {
+              const counts = subjectCounts.get(subject.id) ?? {
+                questions: 0,
+                cards: 0,
+              }
+              return (
+                <SubjectItem
+                  key={subject.id}
+                  subject={subject}
+                  questionCount={counts.questions}
+                  cardCount={counts.cards}
+                  isEditing={editingId === `s-${subject.id}`}
+                  isDeleting={deletingId === `s-${subject.id}`}
+                  onBrowse={() => {
+                    setEditingId(null)
+                    setDeletingId(null)
+                    setQuery('')
+                    setFilter('all')
+                    updateParams(String(subject.id), 'questions')
+                  }}
+                  onStartEdit={() => {
+                    setEditingId(`s-${subject.id}`)
+                    setDeletingId(null)
+                  }}
+                  onCancelEdit={() => setEditingId(null)}
+                  onRenamed={handleSubjectRenamed}
+                  onStartDelete={() => {
+                    setDeletingId(`s-${subject.id}`)
+                    setEditingId(null)
+                  }}
+                  onCancelDelete={() => setDeletingId(null)}
+                  onDeleted={handleSubjectDeleted}
+                />
+              )
+            })
           ) : tab === 'questions' ? (
             filteredQuestions.map((item) => (
               <QuestionItem
@@ -1381,7 +1788,7 @@ export default function Library() {
         </div>
         <Link
           to={addLink}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-hover"
         >
           <Icon name="plus" className="size-4" />
           Add content

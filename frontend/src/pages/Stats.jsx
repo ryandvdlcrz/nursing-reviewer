@@ -24,7 +24,7 @@ function MasteryRing({ percent }) {
 
   return (
     <div
-      className="relative inline-flex shrink-0 items-center justify-center text-brand"
+      className="relative inline-flex shrink-0 items-center justify-center text-brand-strong"
       style={{ width: size, height: size }}
     >
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
@@ -146,7 +146,7 @@ export default function Stats() {
         <button
           type="button"
           onClick={() => setReloadKey((value) => value + 1)}
-          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-hover"
         >
           Try again
         </button>
@@ -182,14 +182,14 @@ export default function Stats() {
 
     body = (
       <>
-        <div className="clinical-hero-grid relative mt-6 overflow-hidden rounded-2xl border border-brand/20 bg-hero-bg px-5 py-4 text-hero-ink shadow-xs">
-          <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-8 w-full text-white/15" />
+        <div className="clinical-hero clinical-hero-grid relative mt-6 overflow-hidden rounded-2xl border px-5 py-4 text-hero-ink shadow-xs">
+          <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-8 w-full text-white/15 dark:text-brand-strong/25" />
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <Icon name="graduationCap" className="size-5 shrink-0" />
               <p className="text-sm font-bold">RN Licensure Readiness Benchmark: 75%</p>
             </div>
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
+            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold dark:border dark:border-brand-soft-border dark:bg-brand-soft dark:text-brand-strong">
               {readinessBadge}
             </span>
           </div>
@@ -266,7 +266,7 @@ export default function Stats() {
                   <span className="flex min-w-0 items-center gap-2 font-semibold">
                     <SubjectIcon
                       subject={subject.name}
-                      className="size-4 shrink-0 text-brand"
+                      className="size-4 shrink-0 text-brand-strong"
                     />
                     <span className="truncate">{subject.name}</span>
                   </span>
@@ -308,7 +308,7 @@ export default function Stats() {
                     />
                     <span className="truncate">{subject.name}</span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-surface px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-warn">
+                  <span className="shrink-0 rounded-full border border-warn-border bg-warn-bg px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-warn">
                     {subject.accuracy}%
                   </span>
                 </li>
