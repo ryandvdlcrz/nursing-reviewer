@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useOutletContext, useSearchParams } from 'react-router'
 import { api } from '../api'
-import Icon from '../components/Icon'
+import Icon, { SubjectIcon } from '../components/Icon'
 import NotesPanel from '../components/NotesPanel'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
@@ -33,6 +33,8 @@ const RATINGS = [
 const EMPTY_TALLY = { again: 0, good: 0, easy: 0 }
 
 export default function Study() {
+  const outlet = useOutletContext() ?? {}
+  const openLabs = outlet.openLabs
   const [params, setParams] = useSearchParams()
   const subjectId = params.get('subject') ?? ''
 
@@ -266,47 +268,65 @@ export default function Study() {
         </div>
 
         <div className="relative mt-5">
-          <div className="rounded-3xl border border-line bg-surface p-6 shadow-xs sm:p-9">
-            <div className="flex items-center justify-between gap-3">
+          <div className="overflow-hidden rounded-3xl border border-line border-t-4 border-t-brand bg-surface shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/65 px-5 py-3.5 sm:px-8">
               <div className="flex flex-wrap items-center gap-2">
                 {currentSubjectName && (
-                  <span className="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-strong">
+                    <SubjectIcon subject={currentSubjectName} className="size-3.5" />
                     {currentSubjectName}
                   </span>
                 )}
-                <span className="text-xs font-bold uppercase tracking-wider text-muted">
-                  Prompt
+                <span className="text-xs font-bold uppercase tracking-wider tabular-nums text-muted">
+                  Card #{String(index + 1).padStart(2, '0')}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={toggleBookmark}
-                aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark this card'}
-                aria-pressed={isBookmarked}
-                className={`flex size-10 items-center justify-center rounded-xl transition ${
-                  isBookmarked
-                    ? 'bg-brand-soft text-brand-strong'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <Icon name="bookmark" className="size-5" filled={isBookmarked} />
-              </button>
+              <div className="flex items-center gap-1">
+                {openLabs && (
+                  <button
+                    type="button"
+                    onClick={openLabs}
+                    aria-label="Open normal lab values"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-brand-strong transition hover:bg-surface-2"
+                  >
+                    <Icon name="flask" className="size-3.5" />
+                    <span className="hidden sm:inline">Lab Values</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={toggleBookmark}
+                  aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark this card'}
+                  aria-pressed={isBookmarked}
+                  className={`flex size-9 items-center justify-center rounded-xl transition ${
+                    isBookmarked
+                      ? 'bg-brand-soft text-brand-strong'
+                      : 'text-muted hover:bg-surface hover:text-ink'
+                  }`}
+                >
+                  <Icon name="bookmark" className="size-4" filled={isBookmarked} />
+                </button>
+              </div>
             </div>
 
             <button
               type="button"
               onClick={() => setFlipped(true)}
               aria-label={flipped ? 'Card, answer shown' : 'Show answer'}
-              className="mt-4 block min-h-52 w-full text-left"
+              className="block min-h-56 w-full p-6 text-left sm:p-9"
             >
-              <p className="whitespace-pre-wrap break-words text-lg font-semibold leading-[1.68] text-ink sm:text-xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+                Clinical Prompt
+              </p>
+              <p className="mt-2 whitespace-pre-wrap break-words text-lg font-semibold leading-[1.68] text-ink sm:text-xl">
                 {card.front}
               </p>
 
               {flipped ? (
                 <div className="mt-6 rounded-2xl border border-line border-l-4 border-l-brand bg-brand-soft/50 p-5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-brand-strong">
-                    Clinical Answer
+                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-strong">
+                    <Icon name="stethoscope" className="size-3.5" />
+                    Nursing Answer / Intervention
                   </p>
                   <p className="mt-2 whitespace-pre-wrap break-words text-base leading-[1.68] text-ink sm:text-lg">
                     {card.back}

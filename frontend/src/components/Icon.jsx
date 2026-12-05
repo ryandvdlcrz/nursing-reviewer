@@ -89,6 +89,106 @@ const PATHS = {
   ),
   cross: <path d="M12 5v14M5 12h14" strokeWidth="2.5" />,
   arrowRight: <path d="M5 12h14m-6-6 6 6-6 6" />,
+  stethoscope: (
+    <>
+      <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
+      <path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4" />
+      <circle cx="20" cy="10" r="2" />
+    </>
+  ),
+  pill: (
+    <>
+      <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
+      <path d="m8.5 8.5 7 7" />
+    </>
+  ),
+  heartPulse: (
+    <>
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+      <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />
+    </>
+  ),
+  brain: (
+    <>
+      <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
+      <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
+      <path d="M12 5v13" />
+    </>
+  ),
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </>
+  ),
+  flask: (
+    <>
+      <path d="M10 2v7.31L4.72 19.55A1.5 1.5 0 0 0 6.06 21.5h11.88a1.5 1.5 0 0 0 1.34-1.95L14 9.31V2" />
+      <path d="M8.5 2h7" />
+      <path d="M7 16h10" />
+    </>
+  ),
+  shieldPlus: (
+    <>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+      <path d="M12 8v6M9 11h6" />
+    </>
+  ),
+  activity: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
+  graduationCap: (
+    <>
+      <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+      <path d="M6 12v5c3 3 9 3 12 0v-5" />
+    </>
+  ),
+  clipboardList: (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4V2h6v2M9 11h6M9 15h4" />
+    </>
+  ),
+}
+
+function getSubjectIcon(subjectName = '') {
+  const name = subjectName.toLowerCase()
+  if (/pharm|drug|medicat|dosage|therap/.test(name)) return 'pill'
+  if (/psych|mental|behav|neuro/.test(name)) return 'brain'
+  if (/matern|child|pedi|ob|obstet|mcn|newborn|pregnan/.test(name)) return 'shieldPlus'
+  if (/comm|chn|public|epidem|family|health care/.test(name)) return 'users'
+  if (/lab|diag|micro|anat|physio|patho|bio/.test(name)) return 'flask'
+  if (/surg|ms|med-surg|cardio|icu|emerg|critical|adult|respir|renal/.test(name)) {
+    return 'heartPulse'
+  }
+  if (/fund|skill|assess|basic|ethic|lead|manage|research|juris/.test(name)) {
+    return 'clipboardList'
+  }
+  return 'stethoscope'
+}
+
+export function SubjectIcon({ subject, className = 'size-4', filled = false }) {
+  return <Icon name={getSubjectIcon(subject)} className={className} filled={filled} />
+}
+
+export function EcgWave({ className = '' }) {
+  return (
+    <svg
+      viewBox="0 0 600 48"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <path
+        d="M0 30 H48 C53 30 55 24 60 24 C65 24 67 30 72 30 H96 L102 35 L110 7 L118 42 L124 30 H144 C150 30 154 20 162 20 C170 20 174 30 180 30 H248 C253 30 255 24 260 24 C265 24 267 30 272 30 H296 L302 35 L310 7 L318 42 L324 30 H344 C350 30 354 20 362 20 C370 20 374 30 380 30 H448 C453 30 455 24 460 24 C465 24 467 30 472 30 H496 L502 35 L510 7 L518 42 L524 30 H544 C550 30 554 20 562 20 C570 20 574 30 580 30 H600"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
 }
 
 export default function Icon({ name, className = 'size-6', filled = false }) {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
-import Icon from '../components/Icon'
+import Icon, { EcgWave, SubjectIcon } from '../components/Icon'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
@@ -171,10 +171,31 @@ export default function Stats() {
   } else {
     const chronological = [...data.recent].reverse()
     const focus = data.weak.filter((subject) => subject.accuracy < 80)
+    const readinessBadge =
+      totals.accuracy === null
+        ? 'Baseline Pending'
+        : totals.accuracy >= 75
+          ? 'Board-Ready (≥ 75%)'
+          : totals.accuracy >= 60
+            ? 'Approaching 75% Benchmark'
+            : 'Diagnostic Building'
 
     body = (
       <>
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        <div className="clinical-hero-grid relative mt-6 overflow-hidden rounded-2xl border border-brand/20 bg-hero-bg px-5 py-4 text-hero-ink shadow-xs">
+          <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-8 w-full text-white/15" />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Icon name="graduationCap" className="size-5 shrink-0" />
+              <p className="text-sm font-bold">RN Licensure Readiness Benchmark: 75%</p>
+            </div>
+            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
+              {readinessBadge}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <StatCard
             label="Overall accuracy"
             value={totals.accuracy === null ? '—' : `${totals.accuracy}%`}
@@ -242,7 +263,13 @@ export default function Stats() {
             {data.subjects.map((subject) => (
               <div key={subject.subject_id}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate font-semibold">{subject.name}</span>
+                  <span className="flex min-w-0 items-center gap-2 font-semibold">
+                    <SubjectIcon
+                      subject={subject.name}
+                      className="size-4 shrink-0 text-brand"
+                    />
+                    <span className="truncate">{subject.name}</span>
+                  </span>
                   <span className="shrink-0 font-medium tabular-nums text-muted">
                     {subject.accuracy === null
                       ? 'No answers yet'
@@ -274,8 +301,12 @@ export default function Stats() {
                   key={subject.subject_id}
                   className="flex items-center justify-between gap-3 rounded-xl border border-warn-border bg-warn-bg/60 px-4 py-3"
                 >
-                  <span className="min-w-0 truncate font-semibold text-ink">
-                    {subject.name}
+                  <span className="flex min-w-0 items-center gap-2 font-semibold text-ink">
+                    <SubjectIcon
+                      subject={subject.name}
+                      className="size-4 shrink-0 text-warn"
+                    />
+                    <span className="truncate">{subject.name}</span>
                   </span>
                   <span className="shrink-0 rounded-full bg-surface px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-warn">
                     {subject.accuracy}%

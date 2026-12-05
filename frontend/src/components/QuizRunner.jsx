@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 import { api } from '../api'
-import Icon from './Icon'
+import Icon, { EcgWave, SubjectIcon } from './Icon'
 import NotesPanel from './NotesPanel'
 
 const LETTERS = 'ABCDEF'
@@ -96,13 +96,15 @@ function Results({ result, questions, answers, timeUp, subjectMap, onExit }) {
 
   return (
     <div className="mx-auto max-w-[760px] pb-8">
-      <div className="rounded-3xl border border-brand/20 bg-hero-bg p-6 text-hero-ink shadow-sm sm:p-8">
-        <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+      <div className="clinical-hero-grid relative overflow-hidden rounded-3xl border border-brand/20 bg-hero-bg p-6 text-hero-ink shadow-sm sm:p-8">
+        <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full text-white/15" />
+        <div className="relative z-10 flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
           <div className="relative flex size-24 shrink-0 items-center justify-center">
             <ProgressRing percent={result.percent} size={96} stroke={8} />
           </div>
           <div className="min-w-0 flex-1">
-            <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
+              <Icon name="stethoscope" className="size-3.5" />
               {result.mode === 'mock' ? 'Mock Exam Complete' : 'Quiz Complete'}
             </span>
             <p className="mt-2 text-2xl font-extrabold tabular-nums sm:text-3xl">
@@ -140,8 +142,12 @@ function Results({ result, questions, answers, timeUp, subjectMap, onExit }) {
               return (
                 <div key={row.subject_id}>
                   <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate font-semibold">
-                      {row.subject_name}
+                    <span className="flex min-w-0 items-center gap-2 font-semibold">
+                      <SubjectIcon
+                        subject={row.subject_name}
+                        className="size-4 shrink-0 text-brand"
+                      />
+                      <span className="truncate">{row.subject_name}</span>
                     </span>
                     <span className="shrink-0 font-semibold tabular-nums text-muted">
                       {row.correct}/{row.answered} ({accuracy}%)
@@ -182,7 +188,8 @@ function Results({ result, questions, answers, timeUp, subjectMap, onExit }) {
                   className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
                 >
                   {subjectName && (
-                    <span className="mb-3 inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+                    <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+                      <SubjectIcon subject={subjectName} className="size-3.5" />
                       {subjectName}
                     </span>
                   )}
@@ -447,6 +454,7 @@ export default function QuizRunner({
 }) {
   const outlet = useOutletContext() ?? {}
   const setImmersive = outlet.setImmersive
+  const openLabs = outlet.openLabs
 
   const timed = mode === 'mock'
   const questions = attempt.questions
@@ -843,44 +851,60 @@ export default function QuizRunner({
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_288px] lg:items-start lg:gap-7 xl:grid-cols-[minmax(0,1fr)_304px]">
         {/* Left: Constrained Clinical Reading Column (720px–800px) */}
         <div className="mx-auto w-full max-w-[760px] min-w-0">
-          {/* 1. Subject / Category Badge + Item Meta */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
-                {subjectName}
-              </span>
-              <span className="text-xs font-semibold tabular-nums text-muted">
-                Item {index + 1} of {questions.length}
-              </span>
-              {isFlagged && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-warn-border bg-warn-bg px-2.5 py-0.5 text-[11px] font-bold text-warn">
-                  <Icon name="flag" className="size-3" filled />
-                  Flagged
+          {/* Clinical Case Chart Card: Category Header Band + Scenario Stem */}
+          <article className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/70 px-4 py-3 sm:px-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-strong">
+                  <SubjectIcon subject={subjectName} className="size-3.5" />
+                  {subjectName}
                 </span>
-              )}
+                <span className="text-xs font-bold uppercase tracking-wider tabular-nums text-muted">
+                  Case #{String(index + 1).padStart(2, '0')}
+                </span>
+                {isFlagged && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-warn-border bg-warn-bg px-2.5 py-0.5 text-[11px] font-bold text-warn">
+                    <Icon name="flag" className="size-3" filled />
+                    Flagged
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1">
+                {openLabs && (
+                  <button
+                    type="button"
+                    onClick={openLabs}
+                    aria-label="Open normal lab values and vitals"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-brand-strong transition hover:bg-surface-2"
+                  >
+                    <Icon name="flask" className="size-3.5" />
+                    <span className="sm:hidden">Labs</span>
+                    <span className="hidden sm:inline">Lab Values</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={toggleBookmark}
+                  aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark this question'}
+                  aria-pressed={isBookmarked}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition ${
+                    isBookmarked
+                      ? 'bg-brand-soft text-brand-strong'
+                      : 'text-muted hover:bg-surface hover:text-ink'
+                  }`}
+                >
+                  <Icon name="bookmark" className="size-4" filled={isBookmarked} />
+                  <span className="hidden sm:inline">{isBookmarked ? 'Saved' : 'Save'}</span>
+                </button>
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={toggleBookmark}
-              aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark this question'}
-              aria-pressed={isBookmarked}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition ${
-                isBookmarked
-                  ? 'bg-brand-soft text-brand-strong'
-                  : 'text-muted hover:bg-surface-2 hover:text-ink'
-              }`}
-            >
-              <Icon name="bookmark" className="size-4" filled={isBookmarked} />
-              <span className="hidden sm:inline">{isBookmarked ? 'Saved' : 'Save'}</span>
-            </button>
-          </div>
-
-          {/* 2. Clinical Scenario / Stem */}
-          <article className="mt-3 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-7">
-            <p className="whitespace-pre-wrap break-words text-[16px] font-medium leading-[1.68] text-ink sm:text-[18px]">
-              {question.question}
-            </p>
+            <div className="p-5 sm:p-7">
+              <p className="whitespace-pre-wrap break-words text-[16px] font-medium leading-[1.7] text-ink sm:text-[18px]">
+                {question.question}
+              </p>
+            </div>
           </article>
 
           {/* 3. Answer Options */}
@@ -994,7 +1018,7 @@ export default function QuizRunner({
               aria-label="Clinical rationale"
               className="mt-5 rounded-2xl border border-line border-l-4 border-l-brand bg-brand-soft/60 p-5 sm:p-6"
             >
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
                     answer.is_correct
@@ -1004,6 +1028,10 @@ export default function QuizRunner({
                 >
                   <Icon name={answer.is_correct ? 'check' : 'x'} className="size-3.5" />
                   {answer.is_correct ? 'Correct Clinical Choice' : 'Review Clinical Priority'}
+                </span>
+                <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand-strong">
+                  <Icon name="stethoscope" className="size-3.5" />
+                  Clinical Rationale
                 </span>
               </div>
 

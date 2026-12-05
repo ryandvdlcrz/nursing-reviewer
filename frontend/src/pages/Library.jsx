@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../api'
-import Icon from '../components/Icon'
+import Icon, { SubjectIcon } from '../components/Icon'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
@@ -292,15 +292,16 @@ function QuestionItem({
   }
 
   return (
-    <article className="rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <article className="overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+      <div className="-mx-5 -mt-5 mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/50 px-5 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           {showSubject && subjectName && (
-            <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+              <SubjectIcon subject={subjectName} className="size-3.5" />
               {subjectName}
             </span>
           )}
-          <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-muted">
+          <span className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-muted">
             {SOURCE_LABELS[item.source] ?? item.source}
           </span>
         </div>
@@ -604,7 +605,8 @@ function CardItem({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           {showSubject && subjectName && (
-            <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+              <SubjectIcon subject={subjectName} className="size-3.5" />
               {subjectName}
             </span>
           )}
@@ -765,11 +767,16 @@ function SubjectBar({
   return (
     <section className="mt-4 rounded-2xl border border-line bg-surface p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="truncate font-bold">{subject.name}</h2>
-          <p className="text-xs font-medium tabular-nums text-muted">
-            {plural(questionCount, 'question')} · {plural(cardCount, 'card')}
-          </p>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
+            <SubjectIcon subject={subject.name} className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate font-bold">{subject.name}</h2>
+            <p className="text-xs font-medium tabular-nums text-muted">
+              {plural(questionCount, 'question')} · {plural(cardCount, 'card')}
+            </p>
+          </div>
         </div>
         {!renaming && !deleting && (
           <div className="flex items-center gap-2">

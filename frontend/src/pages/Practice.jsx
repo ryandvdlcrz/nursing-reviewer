@@ -222,10 +222,15 @@ export default function Practice({ mode }) {
 
   return (
     <div className="mx-auto max-w-[760px]">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
-        <Icon name={isMock ? 'timer' : 'quiz'} className="size-3.5" />
-        {isMock ? 'Timed Board Simulation' : 'Tutor Mode · Immediate Rationale'}
-      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+          <Icon name={isMock ? 'clipboardCheck' : 'stethoscope'} className="size-3.5" />
+          {isMock ? 'Timed Board Simulation' : 'Tutor Mode · Immediate Rationale'}
+        </span>
+        <span className="inline-flex items-center rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted">
+          Board-Style Multiple Choice
+        </span>
+      </div>
       <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
         {isMock ? 'Mock Exam' : 'Practice Quiz'}
       </h1>

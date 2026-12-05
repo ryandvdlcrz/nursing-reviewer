@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { api } from '../api'
 import useTheme from '../hooks/useTheme'
-import Icon from './Icon'
+import Icon, { SubjectIcon } from './Icon'
+import LabReferenceDrawer from './LabReferenceDrawer'
 
 const SIDEBAR_KEY = 'thaling_sidebar_collapsed'
 
@@ -40,11 +41,15 @@ function Brand({ compact = false, showText = true }) {
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <div
-        className={`flex shrink-0 items-center justify-center rounded-xl bg-brand text-on-brand shadow-xs ${
+        className={`relative flex shrink-0 items-center justify-center rounded-xl bg-brand text-on-brand shadow-xs ${
           compact ? 'size-8' : 'size-9'
         }`}
       >
-        <Icon name="cross" className={compact ? 'size-4' : 'size-5'} />
+        <Icon name="stethoscope" className={compact ? 'size-4' : 'size-5'} />
+        <span
+          aria-hidden="true"
+          className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-correct ring-2 ring-surface"
+        />
       </div>
       {showText && (
         <div className="min-w-0">
@@ -55,8 +60,8 @@ function Brand({ compact = false, showText = true }) {
           >
             Thaling
           </p>
-          <p className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-brand">
-            PNLE · NCLEX Prep
+          <p className="truncate text-[10px] font-bold uppercase tracking-[0.16em] text-brand">
+            RN Board Reviewer
           </p>
         </div>
       )}
@@ -68,6 +73,7 @@ export default function AppShell({ onLogout }) {
   const { theme, setTheme, toggle } = useTheme()
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [immersive, setImmersive] = useState(false)
+  const [labsOpen, setLabsOpen] = useState(false)
   const [subjects, setSubjects] = useState([])
 
   const isDark = theme === 'dark'
@@ -211,9 +217,9 @@ export default function AppShell({ onLogout }) {
                       to={`/library?subject=${subject.id}`}
                       className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-surface-2 hover:text-ink"
                     >
-                      <span
-                        aria-hidden="true"
-                        className="size-1.5 shrink-0 rounded-full bg-brand/70"
+                      <SubjectIcon
+                        subject={subject.name}
+                        className="size-3.5 shrink-0 text-brand/80"
                       />
                       <span className="truncate">{subject.name}</span>
                     </Link>
@@ -225,6 +231,18 @@ export default function AppShell({ onLogout }) {
         </div>
 
         <div className="mt-4 flex flex-col gap-1 border-t border-line pt-3">
+          <button
+            type="button"
+            onClick={() => setLabsOpen(true)}
+            aria-label="Open normal lab values and vitals"
+            title={collapsed ? 'Lab Values & Vitals' : undefined}
+            className={`flex min-h-[44px] items-center rounded-xl text-sm font-semibold text-muted transition hover:bg-surface-2 hover:text-ink ${
+              collapsed ? 'justify-center px-2' : 'gap-3 px-3'
+            }`}
+          >
+            <Icon name="flask" className="size-5 shrink-0 text-brand" />
+            {!collapsed && <span className="truncate">Lab Values &amp; Vitals</span>}
+          </button>
           <button
             type="button"
             onClick={toggle}
@@ -273,6 +291,14 @@ export default function AppShell({ onLogout }) {
         <div className="mt-3 flex w-full flex-col gap-1 border-t border-line pt-3">
           <button
             type="button"
+            onClick={() => setLabsOpen(true)}
+            aria-label="Normal lab values and vitals"
+            className="flex min-h-[44px] w-full items-center justify-center rounded-xl text-brand transition hover:bg-surface-2"
+          >
+            <Icon name="flask" className="size-5" />
+          </button>
+          <button
+            type="button"
             onClick={toggle}
             aria-label={themeLabel}
             className="flex min-h-[44px] w-full items-center justify-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink"
@@ -303,7 +329,15 @@ export default function AppShell({ onLogout }) {
             <Link to="/" className="min-w-0">
               <Brand compact />
             </Link>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => setLabsOpen(true)}
+                aria-label="Open normal lab values"
+                className="flex size-11 items-center justify-center rounded-xl text-brand transition hover:bg-surface-2"
+              >
+                <Icon name="flask" className="size-5" />
+              </button>
               <button
                 type="button"
                 onClick={toggle}
@@ -330,7 +364,15 @@ export default function AppShell({ onLogout }) {
               : 'mx-auto w-full max-w-5xl flex-1 px-4 py-5 pb-28 md:px-7 md:py-8 md:pb-10 lg:px-10 lg:py-10'
           }
         >
-          <Outlet context={{ theme, setTheme, onLogout, setImmersive }} />
+          <Outlet
+            context={{
+              theme,
+              setTheme,
+              onLogout,
+              setImmersive,
+              openLabs: () => setLabsOpen(true),
+            }}
+          />
         </main>
       </div>
 
@@ -351,13 +393,15 @@ export default function AppShell({ onLogout }) {
                   >
                     <Icon name={item.icon} className="size-5" />
                   </span>
-                  <span>{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </>
               )}
             </NavLink>
           ))}
         </nav>
       )}
+
+      <LabReferenceDrawer open={labsOpen} onClose={() => setLabsOpen(false)} />
     </div>
   )
 }
