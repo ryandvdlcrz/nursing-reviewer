@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { api } from '../api'
 import { prepareImage } from '../utils/image'
 
@@ -289,7 +290,13 @@ export default function ScreenshotTab({ subjectId }) {
 
       {savedCount > 0 && (
         <p role="status" className="text-sm font-medium text-brand-strong">
-          Saved. {plural(savedCount, 'question')} added to this subject.
+          Saved. {plural(savedCount, 'question')} added to this subject.{' '}
+          <Link
+            to={`/library?subject=${subjectId}&tab=questions`}
+            className="underline hover:opacity-80"
+          >
+            View or edit in Library
+          </Link>
         </p>
       )}
 

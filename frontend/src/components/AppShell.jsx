@@ -6,6 +6,7 @@ const NAV = [
   { to: '/', label: 'Home', icon: 'home', end: true },
   { to: '/study', label: 'Study', icon: 'cards' },
   { to: '/quiz', label: 'Quiz', icon: 'quiz' },
+  { to: '/library', label: 'Library', icon: 'library' },
   { to: '/add', label: 'Add', icon: 'plus' },
   { to: '/stats', label: 'Stats', icon: 'chart' },
 ]
@@ -18,7 +19,7 @@ const sideLink = ({ isActive }) =>
   }`
 
 const tabLink = ({ isActive }) =>
-  `flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-semibold ${
+  `flex flex-1 flex-col items-center gap-1 px-1 py-2.5 text-[11px] font-semibold sm:text-xs ${
     isActive ? 'text-brand' : 'text-muted'
   }`
 

@@ -39,14 +39,25 @@ function AccuracyBar({ accuracy, answered }) {
 
 function SubjectCard({ subject }) {
   return (
-    <article className="rounded-2xl border border-line bg-surface p-5">
+    <article className="rounded-2xl border border-line bg-surface p-5 transition hover:border-brand/50">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="truncate text-lg font-bold">{subject.name}</h3>
+        <Link
+          to={`/library?subject=${subject.subject_id}`}
+          className="group min-w-0 flex-1"
+        >
+          <div className="flex items-center gap-1.5">
+            <h3 className="truncate text-lg font-bold group-hover:text-brand-strong">
+              {subject.name}
+            </h3>
+            <Icon
+              name="chevronRight"
+              className="size-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand"
+            />
+          </div>
           <p className="mt-0.5 text-sm text-muted">
             {plural(subject.cards, 'card')} · {plural(subject.questions, 'question')}
           </p>
-        </div>
+        </Link>
         {subject.due_cards > 0 && (
           <Link
             to={`/study?subject=${subject.subject_id}`}
@@ -56,9 +67,9 @@ function SubjectCard({ subject }) {
           </Link>
         )}
       </div>
-      <div className="mt-4">
+      <Link to={`/library?subject=${subject.subject_id}`} className="mt-4 block">
         <AccuracyBar accuracy={subject.accuracy} answered={subject.answered} />
-      </div>
+      </Link>
     </article>
   )
 }

@@ -32,6 +32,11 @@ def list_cards(
     return db.scalars(query).all()
 
 
+@router.get("/{card_id}", response_model=CardOut)
+def get_card(card_id: int, db: Session = Depends(get_db)):
+    return get_card_or_404(db, card_id)
+
+
 @router.post("", response_model=CardOut, status_code=status.HTTP_201_CREATED)
 def create_card(data: CardCreate, db: Session = Depends(get_db)):
     ensure_subject_exists(db, data.subject_id)

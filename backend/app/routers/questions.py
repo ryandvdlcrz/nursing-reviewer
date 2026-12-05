@@ -32,10 +32,18 @@ def list_questions(
     return db.scalars(query).all()
 
 
+@router.get("/{question_id}", response_model=QuestionOut)
+def get_question(question_id: int, db: Session = Depends(get_db)):
+    return get_question_or_404(db, question_id)
+
+
 @router.post("", response_model=QuestionOut, status_code=status.HTTP_201_CREATED)
 def create_question(data: QuestionCreate, db: Session = Depends(get_db)):
     ensure_subject_exists(db, data.subject_id)
-    question = Question(**data.model_dump())
+    payload = data.model_dump()
+    if isinstance(payload.get("rationale"), str):
+        payload["rationale"] = payload["rationale"].strip() or None
+    question = Question(**payload)
     db.add(question)
     db.commit()
     db.refresh(question)
@@ -47,11 +55,19 @@ def update_question(
     question_id: int, data: QuestionUpdate, db: Session = Depends(get_db)
 ):
     question = get_question_or_404(db, question_id)
+    raw = data.model_dump(exclude_unset=True)
     changes = {
         key: value
-        for key, value in data.model_dump(exclude_unset=True).items()
-        if value is not None
+        for key, value in raw.items()
+        if key != "rationale" and value is not None
     }
+    if "rationale" in raw:
+        rationale_val = raw["rationale"]
+        changes["rationale"] = (
+            rationale_val.strip() or None
+            if isinstance(rationale_val, str)
+            else None
+        )
     if "subject_id" in changes:
         ensure_subject_exists(db, changes["subject_id"])
 

@@ -10,6 +10,7 @@ import AppShell from './components/AppShell'
 import ServerStatus from './components/ServerStatus'
 import Add from './pages/Add'
 import Home from './pages/Home'
+import Library from './pages/Library'
 import Login from './pages/Login'
 import Practice from './pages/Practice'
 import Settings from './pages/Settings'
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="study" element={<Study />} />
             <Route path="quiz" element={<Practice key="quiz" mode="quiz" />} />
             <Route path="mock" element={<Practice key="mock" mode="mock" />} />
+            <Route path="library" element={<Library />} />
             <Route path="add" element={<Add />} />
             <Route path="stats" element={<Stats />} />
             <Route path="settings" element={<Settings />} />

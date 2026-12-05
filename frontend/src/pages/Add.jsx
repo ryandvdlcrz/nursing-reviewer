@@ -17,11 +17,18 @@ const TABS = [
   { id: 'screenshot', label: 'Screenshot' },
 ]
 
-function Notice({ added, noun }) {
+function Notice({ added, noun, subjectId }) {
   if (added === 0) return null
+  const tab = noun === 'card' ? 'cards' : 'questions'
   return (
     <p role="status" className="text-sm font-medium text-brand-strong">
-      Saved. {plural(added, noun)} added in this session.
+      Saved. {plural(added, noun)} added in this session.{' '}
+      <Link
+        to={`/library?subject=${subjectId}&tab=${tab}`}
+        className="underline hover:opacity-80"
+      >
+        View in Library
+      </Link>
     </p>
   )
 }
@@ -107,7 +114,7 @@ function CardForm({ subjectId }) {
       </div>
 
       <ErrorText message={error} />
-      <Notice added={added} noun="card" />
+      <Notice added={added} noun="card" subjectId={subjectId} />
 
       <div className="flex items-center gap-3">
         <button type="submit" disabled={!canSave} className={primaryButton}>
@@ -283,7 +290,7 @@ function QuestionForm({ subjectId }) {
       </div>
 
       <ErrorText message={error} />
-      <Notice added={added} noun="question" />
+      <Notice added={added} noun="question" subjectId={subjectId} />
 
       <div className="flex items-center gap-3">
         <button type="submit" disabled={!canSave} className={primaryButton}>
@@ -409,8 +416,18 @@ export default function Add() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold sm:text-3xl">Add content</h1>
-      <p className="mt-1 text-muted">Add cards and questions to your subjects.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold sm:text-3xl">Add content</h1>
+          <p className="mt-1 text-muted">Add cards and questions to your subjects.</p>
+        </div>
+        <Link
+          to={`/library${selected ? `?subject=${selected}` : ''}`}
+          className="rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-brand transition hover:bg-surface-2"
+        >
+          Manage library
+        </Link>
+      </div>
       {content}
     </div>
   )
