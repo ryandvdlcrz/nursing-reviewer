@@ -4,8 +4,8 @@ import { api } from '../api'
 const MAX_LENGTH = 5000
 
 const inputClass =
-  'w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
-const smallLink = 'text-xs font-semibold text-brand disabled:opacity-60'
+  'w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+const smallLink = 'text-xs font-semibold text-brand-strong disabled:opacity-60'
 
 export default function NotesPanel({ targetType, targetId }) {
   const [notes, setNotes] = useState(null)
@@ -125,10 +125,10 @@ export default function NotesPanel({ targetType, targetId }) {
   return (
     <section
       aria-label="Your notes"
-      className="mt-4 rounded-2xl border border-line bg-surface p-4"
+      className="mt-4 rounded-2xl border border-line bg-surface p-4 sm:p-5"
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-bold">My notes</h3>
+        <h3 className="text-sm font-bold">My Clinical Notes</h3>
         {!adding && (
           <button
             type="button"
@@ -138,7 +138,7 @@ export default function NotesPanel({ targetType, targetId }) {
               setDeletingId(null)
               setError('')
             }}
-            className="text-sm font-semibold text-brand"
+            className="text-sm font-semibold text-brand-strong hover:underline"
           >
             + Add note
           </button>
@@ -147,14 +147,14 @@ export default function NotesPanel({ targetType, targetId }) {
 
       {notes.length === 0 && !adding && (
         <p className="mt-1 text-sm text-muted">
-          No notes yet. Add a tip that helps you remember this one.
+          No notes yet. Add a mnemonic, normal lab range, or memory tip.
         </p>
       )}
 
       {notes.length > 0 && (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-3 space-y-2.5">
           {notes.map((note) => (
-            <li key={note.id} className="rounded-xl bg-surface-2 p-3">
+            <li key={note.id} className="rounded-xl border border-line bg-surface-2/60 p-3.5">
               {editingId === note.id ? (
                 <form onSubmit={saveEdit}>
                   <textarea
@@ -186,18 +186,20 @@ export default function NotesPanel({ targetType, targetId }) {
                 </form>
               ) : (
                 <>
-                  <p className="whitespace-pre-wrap break-words text-sm">{note.text}</p>
+                  <p className="whitespace-pre-wrap break-words text-sm leading-[1.65]">
+                    {note.text}
+                  </p>
                   <div className="mt-2 flex items-center gap-4">
                     {deletingId === note.id ? (
                       <>
-                        <span className="text-xs font-semibold text-warn">
+                        <span className="text-xs font-semibold text-wrong">
                           Delete this note?
                         </span>
                         <button
                           type="button"
                           onClick={() => removeNote(note.id)}
                           disabled={busy}
-                          className="text-xs font-semibold text-warn disabled:opacity-60"
+                          className="text-xs font-bold text-wrong disabled:opacity-60"
                         >
                           {busy ? 'Deleting...' : 'Yes, delete'}
                         </button>
@@ -232,7 +234,7 @@ export default function NotesPanel({ targetType, targetId }) {
                             setEditingId(null)
                             setError('')
                           }}
-                          className="text-xs font-semibold text-muted"
+                          className="text-xs font-semibold text-muted hover:text-wrong"
                         >
                           Delete
                         </button>
@@ -254,7 +256,7 @@ export default function NotesPanel({ targetType, targetId }) {
             maxLength={MAX_LENGTH}
             rows={3}
             aria-label="New note"
-            placeholder="For example: a memory trick, or why you got it wrong"
+            placeholder="For example: a memory trick, normal lab value, or nursing priority"
             autoFocus
             className={inputClass}
           />
@@ -262,7 +264,7 @@ export default function NotesPanel({ targetType, targetId }) {
             <button
               type="submit"
               disabled={!draft.trim() || busy}
-              className="rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
+              className="min-h-[38px] rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
             >
               {busy ? 'Saving...' : 'Save note'}
             </button>
@@ -283,7 +285,7 @@ export default function NotesPanel({ targetType, targetId }) {
       )}
 
       {error && (
-        <p role="alert" className="mt-3 text-sm font-medium text-red-600 dark:text-red-400">
+        <p role="alert" className="mt-3 text-sm font-medium text-wrong">
           {error}
         </p>
       )}

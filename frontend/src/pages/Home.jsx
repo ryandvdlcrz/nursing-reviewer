@@ -5,6 +5,53 @@ import Icon from '../components/Icon'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
+function ReadinessRing({ percent, size = 84, stroke = 7 }) {
+  const hasValue = percent !== null && percent !== undefined
+  const clamped = hasValue ? Math.max(0, Math.min(100, percent)) : 0
+  const radius = (size - stroke) / 2
+  const circumference = 2 * Math.PI * radius
+  const offset = circumference - (clamped / 100) * circumference
+
+  return (
+    <div
+      className="relative inline-flex shrink-0 items-center justify-center"
+      style={{ width: size, height: size }}
+    >
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={stroke}
+          className="opacity-20"
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          className="transition-all duration-300"
+        />
+      </svg>
+      <div className="absolute text-center">
+        <p className="text-lg font-extrabold leading-none tabular-nums">
+          {hasValue ? `${Math.round(clamped)}%` : '—'}
+        </p>
+        <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider opacity-80">
+          Mastery
+        </p>
+      </div>
+    </div>
+  )
+}
+
 function AccuracyBar({ accuracy, answered }) {
   if (accuracy === null) {
     return (
@@ -14,7 +61,8 @@ function AccuracyBar({ accuracy, answered }) {
       </div>
     )
   }
-  const low = accuracy < 60
+  const barColor =
+    accuracy >= 75 ? 'bg-correct' : accuracy >= 60 ? 'bg-brand' : 'bg-warn'
   return (
     <div>
       <div
@@ -26,11 +74,11 @@ function AccuracyBar({ accuracy, answered }) {
         aria-valuenow={Math.round(accuracy)}
       >
         <div
-          className={`h-full rounded-full ${low ? 'bg-warn' : 'bg-brand'}`}
+          className={`h-full rounded-full transition-all ${barColor}`}
           style={{ width: `${accuracy}%` }}
         />
       </div>
-      <p className="mt-1.5 text-xs text-muted">
+      <p className="mt-1.5 text-xs font-medium tabular-nums text-muted">
         {accuracy}% accuracy · {answered} answered
       </p>
     </div>
@@ -39,14 +87,18 @@ function AccuracyBar({ accuracy, answered }) {
 
 function SubjectCard({ subject }) {
   return (
-    <article className="rounded-2xl border border-line bg-surface p-5 transition hover:border-brand/50">
+    <article className="rounded-2xl border border-line bg-surface p-5 shadow-xs transition hover:border-brand/40">
       <div className="flex items-start justify-between gap-3">
         <Link
           to={`/library?subject=${subject.subject_id}`}
           className="group min-w-0 flex-1"
         >
-          <div className="flex items-center gap-1.5">
-            <h3 className="truncate text-lg font-bold group-hover:text-brand-strong">
+          <div className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="size-2 shrink-0 rounded-full bg-brand"
+            />
+            <h3 className="truncate text-base font-bold group-hover:text-brand-strong sm:text-lg">
               {subject.name}
             </h3>
             <Icon
@@ -54,14 +106,14 @@ function SubjectCard({ subject }) {
               className="size-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand"
             />
           </div>
-          <p className="mt-0.5 text-sm text-muted">
+          <p className="mt-1 pl-4 text-xs font-medium tabular-nums text-muted sm:text-sm">
             {plural(subject.cards, 'card')} · {plural(subject.questions, 'question')}
           </p>
         </Link>
         {subject.due_cards > 0 && (
           <Link
             to={`/study?subject=${subject.subject_id}`}
-            className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-brand-strong hover:opacity-80"
+            className="shrink-0 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold tabular-nums text-brand-strong transition hover:opacity-85"
           >
             {subject.due_cards} due
           </Link>
@@ -102,10 +154,15 @@ export default function Home() {
 
   const reload = () => setReloadKey((key) => key + 1)
 
-  const totalDue = useMemo(
-    () => (subjects ?? []).reduce((sum, s) => sum + s.due_cards, 0),
-    [subjects],
-  )
+  const summary = useMemo(() => {
+    const list = subjects ?? []
+    const totalDue = list.reduce((sum, s) => sum + s.due_cards, 0)
+    const totalQuestions = list.reduce((sum, s) => sum + s.questions, 0)
+    const answered = list.reduce((sum, s) => sum + s.answered, 0)
+    const correct = list.reduce((sum, s) => sum + s.correct, 0)
+    const overallAccuracy = answered > 0 ? Math.round((correct / answered) * 100) : null
+    return { totalDue, totalQuestions, overallAccuracy }
+  }, [subjects])
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -124,6 +181,7 @@ export default function Home() {
       setName('')
       setAdding(false)
       reload()
+      window.dispatchEvent(new Event('thaling:subjects-changed'))
     } catch (err) {
       setFormError(
         err.status === 409
@@ -137,28 +195,59 @@ export default function Home() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold sm:text-3xl">Hi, Thaling</h1>
-      <p className="mt-1 text-muted">Here is your day at a glance.</p>
-
-      <section className="mt-6 rounded-3xl bg-brand p-6 text-on-brand sm:p-8">
-        <p className="text-sm font-semibold opacity-90">Today</p>
-        <p className="mt-1 text-3xl font-bold">
-          {subjects === null
-            ? '...'
-            : totalDue > 0
-              ? `${plural(totalDue, 'card')} due`
-              : 'You are all caught up'}
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          Hi, Thaling
+        </h1>
+        <p className="mt-1 text-sm text-muted sm:text-base">
+          Steady clinical review builds board-exam confidence.
         </p>
-        <div className="mt-5 flex flex-wrap gap-3">
+      </div>
+
+      <section className="mt-6 rounded-3xl border border-brand/20 bg-hero-bg p-6 text-hero-ink shadow-sm sm:p-8">
+        <div className="flex items-center justify-between gap-6">
+          <div className="min-w-0 flex-1">
+            <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
+              Daily Review Queue
+            </span>
+            <p className="mt-2.5 text-2xl font-extrabold tabular-nums sm:text-3xl">
+              {subjects === null
+                ? 'Loading queue...'
+                : summary.totalDue > 0
+                  ? `${plural(summary.totalDue, 'card')} due today`
+                  : 'All flashcards caught up'}
+            </p>
+            <p className="mt-1 text-sm opacity-85">
+              {subjects !== null && summary.totalQuestions > 0
+                ? `${plural(summary.totalQuestions, 'board question')} ready in your bank.`
+                : 'Build your flashcards and clinical scenarios below.'}
+            </p>
+          </div>
+          {subjects !== null && (
+            <div className="hidden sm:block">
+              <ReadinessRing percent={summary.overallAccuracy} />
+            </div>
+          )}
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-2.5">
           <Link
             to="/study"
-            className="rounded-xl bg-on-brand px-5 py-3 text-sm font-semibold text-brand transition hover:opacity-90"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#5B21B6] transition hover:bg-white/90"
           >
+            <Icon name="cards" className="size-4" />
             Start studying
           </Link>
           <Link
+            to="/quiz"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+          >
+            <Icon name="quiz" className="size-4" />
+            Practice quiz
+          </Link>
+          <Link
             to="/mock"
-            className="flex items-center gap-2 rounded-xl border border-on-brand/40 px-5 py-3 text-sm font-semibold transition hover:bg-on-brand/10"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
           >
             <Icon name="timer" className="size-4" />
             Mock exam
@@ -166,7 +255,30 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mt-8">
+      {subjects !== null && (
+        <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="min-w-0 rounded-2xl border border-line bg-surface px-3 py-3.5 sm:px-4">
+            <p className="truncate text-xs font-medium text-muted">Subjects</p>
+            <p className="mt-0.5 text-xl font-extrabold tabular-nums">
+              {subjects.length}
+            </p>
+          </div>
+          <div className="min-w-0 rounded-2xl border border-line bg-surface px-3 py-3.5 sm:px-4">
+            <p className="truncate text-xs font-medium text-muted">Questions</p>
+            <p className="mt-0.5 text-xl font-extrabold tabular-nums">
+              {summary.totalQuestions}
+            </p>
+          </div>
+          <div className="min-w-0 rounded-2xl border border-line bg-surface px-3 py-3.5 sm:px-4">
+            <p className="truncate text-xs font-medium text-muted">Mastery</p>
+            <p className="mt-0.5 text-xl font-extrabold tabular-nums">
+              {summary.overallAccuracy === null ? '—' : `${summary.overallAccuracy}%`}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <section className="mt-7">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Icon
@@ -177,15 +289,15 @@ export default function Home() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search subjects"
+              placeholder="Search nursing subjects..."
               aria-label="Search subjects"
-              className="w-full rounded-xl border border-line bg-surface py-3 pl-12 pr-4 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+              className="min-h-[48px] w-full rounded-xl border border-line bg-surface py-3 pl-12 pr-4 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
             />
           </div>
           <button
             type="button"
             onClick={() => setAdding((value) => !value)}
-            className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-brand transition hover:bg-surface-2"
+            className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-brand-strong transition hover:bg-surface-2"
           >
             <Icon name="plus" className="size-4" />
             New subject
@@ -195,7 +307,7 @@ export default function Home() {
         {adding && (
           <form
             onSubmit={addSubject}
-            className="mt-3 rounded-2xl border border-line bg-surface p-4"
+            className="mt-3 rounded-2xl border border-line bg-surface p-4 shadow-xs"
           >
             <label htmlFor="subject-name" className="block text-sm font-semibold">
               Subject name
@@ -206,19 +318,19 @@ export default function Home() {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 maxLength={100}
-                placeholder="For example: Pharmacology"
-                className="flex-1 rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+                placeholder="e.g., Medical-Surgical Nursing"
+                className="min-h-[48px] flex-1 rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
               />
               <button
                 type="submit"
                 disabled={!name.trim() || saving}
-                className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
+                className="min-h-[48px] rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
               >
-                {saving ? 'Saving...' : 'Save'}
+                {saving ? 'Saving...' : 'Save subject'}
               </button>
             </div>
             {formError && (
-              <p role="alert" className="mt-2 text-sm font-medium text-red-600 dark:text-red-400">
+              <p role="alert" className="mt-2 text-sm font-medium text-wrong">
                 {formError}
               </p>
             )}
@@ -233,7 +345,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={reload}
-                className="mt-4 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+                className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
               >
                 Try again
               </button>
@@ -248,10 +360,10 @@ export default function Home() {
               ))}
             </div>
           ) : subjects.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line p-8 text-center">
-              <p className="font-semibold">No subjects yet</p>
+            <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
+              <p className="font-bold">No subjects yet</p>
               <p className="mt-1 text-sm text-muted">
-                Tap New subject to add your first one.
+                Tap New subject to create your first nursing category (e.g., Pharmacology, Maternal &amp; Child).
               </p>
             </div>
           ) : filtered.length === 0 ? (

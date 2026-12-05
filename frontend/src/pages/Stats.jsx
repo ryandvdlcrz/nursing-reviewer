@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
+import Icon from '../components/Icon'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
@@ -12,10 +13,55 @@ function formatWhen(iso) {
   })
 }
 
+function MasteryRing({ percent }) {
+  const size = 64
+  const stroke = 6
+  const hasValue = percent !== null && percent !== undefined
+  const clamped = hasValue ? Math.max(0, Math.min(100, percent)) : 0
+  const radius = (size - stroke) / 2
+  const circumference = 2 * Math.PI * radius
+  const offset = circumference - (clamped / 100) * circumference
+
+  return (
+    <div
+      className="relative inline-flex shrink-0 items-center justify-center text-brand"
+      style={{ width: size, height: size }}
+    >
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={stroke}
+          className="opacity-20"
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <span className="absolute text-xs font-extrabold tabular-nums text-ink">
+        {hasValue ? `${Math.round(clamped)}%` : '—'}
+      </span>
+    </div>
+  )
+}
+
 function AccuracyBar({ accuracy }) {
   if (accuracy === null) {
     return <div className="h-2 rounded-full bg-surface-2" />
   }
+  const barColor =
+    accuracy >= 75 ? 'bg-correct' : accuracy >= 60 ? 'bg-brand' : 'bg-warn'
   return (
     <div
       className="h-2 overflow-hidden rounded-full bg-surface-2"
@@ -26,27 +72,33 @@ function AccuracyBar({ accuracy }) {
       aria-valuenow={Math.round(accuracy)}
     >
       <div
-        className={`h-full rounded-full ${accuracy < 60 ? 'bg-warn' : 'bg-brand'}`}
+        className={`h-full rounded-full transition-all ${barColor}`}
         style={{ width: `${accuracy}%` }}
       />
     </div>
   )
 }
 
-function StatCard({ label, value, hint }) {
+function StatCard({ label, value, hint, ring }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-3xl font-bold">{value}</p>
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+    <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5 shadow-xs">
+      <div className="min-w-0">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          {label}
+        </p>
+        <p className="mt-1.5 text-3xl font-extrabold tabular-nums">{value}</p>
+        {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      </div>
+      {ring}
     </div>
   )
 }
 
-function Section({ title, children }) {
+function Section({ title, subtitle, children }) {
   return (
-    <section className="mt-6 rounded-2xl border border-line bg-surface p-5">
-      <h2 className="font-bold">{title}</h2>
+    <section className="mt-6 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+      <h2 className="text-base font-bold">{title}</h2>
+      {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
       <div className="mt-4">{children}</div>
     </section>
   )
@@ -94,7 +146,7 @@ export default function Stats() {
         <button
           type="button"
           onClick={() => setReloadKey((value) => value + 1)}
-          className="mt-4 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
         >
           Try again
         </button>
@@ -109,8 +161,8 @@ export default function Stats() {
     )
   } else if (data.subjects.length === 0) {
     body = (
-      <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-        <p className="font-semibold">No stats yet</p>
+      <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
+        <p className="font-bold">No stats yet</p>
         <p className="mt-1 text-sm text-muted">
           Create a subject and take a quiz, and your progress will show up here.
         </p>
@@ -125,64 +177,76 @@ export default function Stats() {
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <StatCard
             label="Overall accuracy"
-            value={totals.accuracy === null ? 'None yet' : `${totals.accuracy}%`}
-            hint="From quiz and mock exam answers"
+            value={totals.accuracy === null ? '—' : `${totals.accuracy}%`}
+            hint="75% board benchmark"
+            ring={<MasteryRing percent={totals.accuracy} />}
           />
           <StatCard
             label="Questions answered"
             value={totals.answered}
-            hint="Across all subjects"
+            hint="Quiz & mock attempts"
           />
           <StatCard
             label="Cards due today"
             value={totals.due}
-            hint="Ready to study now"
+            hint="Ready for SRS review"
           />
         </div>
 
-        <Section title="Your progress over time">
+        <Section
+          title="Score Trajectory"
+          subtitle="Dashed line marks the 75% board-exam passing benchmark."
+        >
           {chronological.length === 0 ? (
             <p className="text-sm text-muted">
               Finish a quiz or mock exam, and your scores will show up here.
             </p>
           ) : (
             <>
-              <div className="flex items-end gap-2">
-                {chronological.map((attempt) => (
-                  <div
-                    key={attempt.id}
-                    className="flex min-w-0 flex-1 flex-col items-center gap-1"
-                  >
-                    <div className="flex h-28 w-full items-end">
-                      <div
-                        className="w-full rounded-t-md bg-brand"
-                        style={{ height: `${Math.max(attempt.percent, 2)}%` }}
-                      />
+              <div className="relative flex items-end gap-2 pt-3">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-[calc(20px+0.75*7rem)] border-t border-dashed border-brand/45"
+                />
+                {chronological.map((attempt) => {
+                  const pct = Math.round(attempt.percent)
+                  const barTone =
+                    pct >= 75 ? 'bg-correct' : pct >= 60 ? 'bg-brand' : 'bg-warn'
+                  return (
+                    <div
+                      key={attempt.id}
+                      className="relative flex min-w-0 flex-1 flex-col items-center gap-1"
+                    >
+                      <div className="flex h-28 w-full items-end">
+                        <div
+                          className={`w-full rounded-t-lg transition-all ${barTone}`}
+                          style={{ height: `${Math.max(attempt.percent, 4)}%` }}
+                        />
+                      </div>
+                      <span className="text-[11px] font-bold tabular-nums text-muted">
+                        {pct}%
+                      </span>
                     </div>
-                    <span className="text-[11px] text-muted">
-                      {Math.round(attempt.percent)}
-                    </span>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
               <p className="mt-3 text-xs text-muted">
-                Score (%) of your last {plural(chronological.length, 'attempt')},
-                oldest on the left.
+                Last {plural(chronological.length, 'attempt')}, oldest on the left.
               </p>
             </>
           )}
         </Section>
 
-        <Section title="Accuracy by subject">
+        <Section title="Mastery by Subject">
           <div className="space-y-4">
             {data.subjects.map((subject) => (
               <div key={subject.subject_id}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="min-w-0 truncate font-semibold">{subject.name}</span>
-                  <span className="shrink-0 text-muted">
+                  <span className="shrink-0 font-medium tabular-nums text-muted">
                     {subject.accuracy === null
                       ? 'No answers yet'
-                      : `${subject.accuracy}% (${subject.correct} of ${subject.answered})`}
+                      : `${subject.accuracy}% (${subject.correct}/${subject.answered})`}
                   </span>
                 </div>
                 <div className="mt-1.5">
@@ -193,24 +257,27 @@ export default function Stats() {
           </div>
         </Section>
 
-        <Section title="Areas to focus on">
+        <Section title="Priority Focus Areas">
           {data.weak.length === 0 ? (
             <p className="text-sm text-muted">
-              Answer at least 5 questions in a subject, and it can show up here.
+              Answer at least 5 questions in a subject to unlock diagnostic focus alerts.
             </p>
           ) : focus.length === 0 ? (
-            <p className="text-sm text-muted">
-              No weak spots right now. Every subject you practiced is at 80% or higher.
-            </p>
+            <div className="flex items-center gap-2 rounded-xl border border-correct-border bg-correct-bg px-4 py-3 text-sm font-medium text-correct">
+              <Icon name="check" className="size-4 shrink-0" />
+              Every practiced subject is currently at 80% mastery or higher.
+            </div>
           ) : (
-            <ul className="space-y-3">
+            <ul className="space-y-2.5">
               {focus.map((subject) => (
                 <li
                   key={subject.subject_id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 px-4 py-3"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-warn-border bg-warn-bg/60 px-4 py-3"
                 >
-                  <span className="min-w-0 truncate font-semibold">{subject.name}</span>
-                  <span className="shrink-0 text-sm font-semibold text-warn">
+                  <span className="min-w-0 truncate font-semibold text-ink">
+                    {subject.name}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-surface px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-warn">
                     {subject.accuracy}%
                   </span>
                 </li>
@@ -219,30 +286,49 @@ export default function Stats() {
           )}
         </Section>
 
-        <Section title="Recent attempts">
+        <Section title="Recent Attempts">
           {data.recent.length === 0 ? (
             <p className="text-sm text-muted">No finished quizzes or exams yet.</p>
           ) : (
             <ul className="divide-y divide-line">
-              {data.recent.map((attempt) => (
-                <li
-                  key={attempt.id}
-                  className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                >
-                  <div className="min-w-0">
-                    <p className="font-semibold">
-                      {attempt.mode === 'mock' ? 'Mock exam' : 'Quiz'}
-                    </p>
-                    <p className="text-xs text-muted">{formatWhen(attempt.finished_at)}</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="font-bold">{Math.round(attempt.percent)}%</p>
-                    <p className="text-xs text-muted">
-                      {attempt.score} of {attempt.total}
-                    </p>
-                  </div>
-                </li>
-              ))}
+              {data.recent.map((attempt) => {
+                const pct = Math.round(attempt.percent)
+                return (
+                  <li
+                    key={attempt.id}
+                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <span
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                          attempt.mode === 'mock'
+                            ? 'bg-brand-soft text-brand-strong'
+                            : 'bg-surface-2 text-ink'
+                        }`}
+                      >
+                        {attempt.mode === 'mock' ? 'Mock exam' : 'Practice quiz'}
+                      </span>
+                      <p className="mt-1 text-xs text-muted">
+                        {formatWhen(attempt.finished_at)}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <span
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums ${
+                          pct >= 75
+                            ? 'bg-correct-bg text-correct'
+                            : 'bg-warn-bg text-warn'
+                        }`}
+                      >
+                        {pct}%
+                      </span>
+                      <p className="mt-1 text-xs font-medium tabular-nums text-muted">
+                        {attempt.score} of {attempt.total}
+                      </p>
+                    </div>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </Section>
@@ -251,9 +337,13 @@ export default function Stats() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="text-2xl font-bold sm:text-3xl">Stats</h1>
-      <p className="mt-1 text-muted">See how you are doing and where to focus.</p>
+    <div className="mx-auto max-w-4xl">
+      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+        Stats &amp; Readiness
+      </h1>
+      <p className="mt-1 text-sm text-muted sm:text-base">
+        Track board exam accuracy, weak areas, and attempt history.
+      </p>
       {body}
     </div>
   )

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
+import Icon from '../components/Icon'
 import QuizRunner from '../components/QuizRunner'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
@@ -11,7 +12,7 @@ const COUNTS = {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+  'min-h-[48px] w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
 
 export default function Practice({ mode }) {
   const isMock = mode === 'mock'
@@ -40,6 +41,11 @@ export default function Practice({ mode }) {
       active = false
     }
   }, [reloadKey])
+
+  const subjectMap = useMemo(
+    () => new Map((subjects ?? []).map((s) => [s.subject_id, s.name])),
+    [subjects],
+  )
 
   const withQuestions = useMemo(
     () => (subjects ?? []).filter((subject) => subject.questions > 0),
@@ -88,6 +94,7 @@ export default function Practice({ mode }) {
         mode={mode}
         deadline={session.deadline}
         timeLimitSeconds={session.timeLimitSeconds}
+        subjectMap={subjectMap}
         onExit={() => {
           setSession(null)
           setReloadKey((value) => value + 1)
@@ -99,13 +106,13 @@ export default function Practice({ mode }) {
   let content
   if (loadError) {
     content = (
-      <div className="mt-6 rounded-2xl border border-line bg-surface p-6 text-center">
+      <div className="mt-6 rounded-2xl border border-line bg-surface p-6 text-center shadow-xs">
         <p className="font-semibold">Could not load your subjects</p>
         <p className="mt-1 text-sm text-muted">{loadError}</p>
         <button
           type="button"
           onClick={() => setReloadKey((value) => value + 1)}
-          className="mt-4 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong"
         >
           Try again
         </button>
@@ -113,18 +120,18 @@ export default function Practice({ mode }) {
     )
   } else if (subjects === null) {
     content = (
-      <div className="mt-6 h-64 animate-pulse rounded-3xl border border-line bg-surface" />
+      <div className="mt-6 h-72 animate-pulse rounded-2xl border border-line bg-surface" />
     )
   } else if (totalQuestions === 0) {
     content = (
-      <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-        <p className="font-semibold">No questions yet</p>
+      <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
+        <p className="font-bold">No questions yet</p>
         <p className="mt-1 text-sm text-muted">
           Add multiple-choice questions first, by hand or from a screenshot.
         </p>
         <Link
           to="/add"
-          className="mt-4 inline-block rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong"
         >
           Add questions
         </Link>
@@ -132,20 +139,23 @@ export default function Practice({ mode }) {
     )
   } else {
     content = (
-      <div className="mt-6 space-y-5 rounded-3xl border border-line bg-surface p-6 sm:p-8">
+      <div className="mt-6 space-y-6 rounded-2xl border border-line bg-surface p-6 shadow-xs sm:p-8">
         {isMock ? (
-          <div className="rounded-2xl bg-surface-2 p-4 text-sm text-muted">
-            <p className="font-semibold text-ink">How the mock exam works</p>
-            <ul className="mt-1 list-disc space-y-1 pl-5">
-              <li>Random questions from all your subjects.</li>
-              <li>You get 1 minute per question, and the exam ends when time runs out.</li>
-              <li>You will not see answers until the end.</li>
+          <div className="rounded-xl border border-line border-l-4 border-l-brand bg-brand-soft/60 p-4 text-sm">
+            <p className="flex items-center gap-2 font-bold text-brand-strong">
+              <Icon name="clipboardCheck" className="size-4 shrink-0" />
+              How the mock exam works
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed text-muted">
+              <li>Random clinical items sampled across all your subjects.</li>
+              <li>1 minute per question—auto-submits when the timer hits 0:00.</li>
+              <li>Answers and clinical rationales unlock together at the end.</li>
             </ul>
           </div>
         ) : (
           <div>
             <label htmlFor="quiz-subject" className="block text-sm font-semibold">
-              Subject
+              Clinical Subject
             </label>
             <select
               id="quiz-subject"
@@ -167,32 +177,32 @@ export default function Practice({ mode }) {
 
         <div>
           <p className="text-sm font-semibold">Number of questions</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-wrap gap-2.5">
             {COUNTS[mode].map((value) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => setCount(value)}
                 aria-pressed={count === value}
-                className={`rounded-xl border px-5 py-2.5 text-sm font-semibold transition ${
+                className={`min-h-[48px] min-w-[68px] rounded-xl border px-5 py-2.5 text-sm font-bold tabular-nums transition ${
                   count === value
-                    ? 'border-brand bg-brand text-on-brand'
-                    : 'border-line text-muted hover:bg-surface-2 hover:text-ink'
+                    ? 'border-brand bg-brand text-on-brand shadow-xs'
+                    : 'border-line bg-surface text-muted hover:border-brand/40 hover:bg-surface-2 hover:text-ink'
                 }`}
               >
                 {value}
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted">
-            You will get {plural(willGet, 'question')}
-            {willGet < count ? ` (that is all you have${isMock ? '' : ' here'})` : ''}
-            {isMock ? `, with ${plural(willGet, 'minute')} on the clock.` : '.'}
+          <p className="mt-2.5 text-xs font-medium tabular-nums text-muted">
+            Session size: {plural(willGet, 'question')}
+            {willGet < count ? ` (all available${isMock ? '' : ' in this subject'})` : ''}
+            {isMock ? ` · ${plural(willGet, 'minute')} on the clock` : ' · Untimed with rationales'}
           </p>
         </div>
 
         {error && (
-          <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm font-medium text-wrong">
             {error}
           </p>
         )}
@@ -201,23 +211,28 @@ export default function Practice({ mode }) {
           type="button"
           onClick={start}
           disabled={starting || willGet === 0}
-          className="w-full rounded-xl bg-brand py-3.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
+          className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
         >
-          {starting ? 'Starting...' : isMock ? 'Start mock exam' : 'Start quiz'}
+          {starting ? 'Preparing session...' : isMock ? 'Start mock exam' : 'Start practice quiz'}
+          {!starting && <Icon name="arrowRight" className="size-4" />}
         </button>
       </div>
     )
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold sm:text-3xl">
-        {isMock ? 'Mock exam' : 'Quiz'}
+    <div className="mx-auto max-w-[760px]">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+        <Icon name={isMock ? 'timer' : 'quiz'} className="size-3.5" />
+        {isMock ? 'Timed Board Simulation' : 'Tutor Mode · Immediate Rationale'}
+      </span>
+      <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+        {isMock ? 'Mock Exam' : 'Practice Quiz'}
       </h1>
-      <p className="mt-1 text-muted">
+      <p className="mt-1 text-sm text-muted sm:text-base">
         {isMock
-          ? 'A timed practice exam across all your subjects.'
-          : 'Practice questions and see the rationale after each answer.'}
+          ? 'Simulate board exam pacing across all subjects without hints.'
+          : 'Work through patient scenarios with immediate clinical rationales.'}
       </p>
       {content}
     </div>

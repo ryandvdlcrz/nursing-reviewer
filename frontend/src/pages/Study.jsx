@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../api'
 import Icon from '../components/Icon'
@@ -11,19 +11,22 @@ const RATINGS = [
     value: 'again',
     label: 'Again',
     key: '1',
-    style: 'border border-warn text-warn hover:bg-surface-2',
+    style: 'border border-wrong-border bg-wrong-bg text-wrong hover:opacity-90',
+    tallyStyle: 'border border-wrong-border bg-wrong-bg text-wrong',
   },
   {
     value: 'good',
     label: 'Good',
     key: '2',
     style: 'bg-brand text-on-brand hover:bg-brand-strong',
+    tallyStyle: 'border border-brand/30 bg-brand-soft text-brand-strong',
   },
   {
     value: 'easy',
     label: 'Easy',
     key: '3',
-    style: 'border border-brand text-brand hover:bg-surface-2',
+    style: 'border border-correct-border bg-correct-bg text-correct hover:opacity-90',
+    tallyStyle: 'border border-correct-border bg-correct-bg text-correct',
   },
 ]
 
@@ -48,6 +51,11 @@ export default function Study() {
   const cards = load.data?.cards ?? []
   const card = cards[index]
   const isBookmarked = card ? (bookmarked[card.id] ?? card.bookmarked) : false
+
+  const subjectMap = useMemo(
+    () => new Map(subjects.map((s) => [s.id, s.name])),
+    [subjects],
+  )
 
   useEffect(() => {
     let active = true
@@ -151,6 +159,7 @@ export default function Study() {
 
   const done = !loading && load.data && cards.length > 0 && index >= cards.length
   const moreDue = load.data ? load.data.total_due - cards.length : 0
+  const currentSubjectName = card ? subjectMap.get(card.subject_id) : null
 
   let body
   if (loading) {
@@ -159,13 +168,13 @@ export default function Study() {
     )
   } else if (load.error) {
     body = (
-      <div className="rounded-2xl border border-line bg-surface p-6 text-center">
+      <div className="rounded-2xl border border-line bg-surface p-6 text-center shadow-xs">
         <p className="font-semibold">Could not load your cards</p>
         <p className="mt-1 text-sm text-muted">{load.error}</p>
         <button
           type="button"
           onClick={() => setReloadKey((value) => value + 1)}
-          className="mt-4 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
         >
           Try again
         </button>
@@ -173,14 +182,14 @@ export default function Study() {
     )
   } else if (cards.length === 0) {
     body = (
-      <div className="rounded-3xl border border-dashed border-line p-10 text-center">
+      <div className="rounded-3xl border border-dashed border-line-strong bg-surface p-10 text-center">
         <p className="text-xl font-bold">Nothing due right now</p>
-        <p className="mt-1 text-muted">
-          You are all caught up. New cards will show up here when they are due.
+        <p className="mt-1 text-sm text-muted sm:text-base">
+          You are all caught up. Cards scheduled via spaced repetition will reappear here when due.
         </p>
         <Link
           to="/"
-          className="mt-6 inline-block rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-6 inline-flex min-h-[48px] items-center rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand hover:bg-brand-strong"
         >
           Back to Home
         </Link>
@@ -188,17 +197,21 @@ export default function Study() {
     )
   } else if (done) {
     body = (
-      <div className="rounded-3xl border border-line bg-surface p-8 text-center">
-        <h2 className="text-2xl font-bold">Session complete</h2>
-        <p className="mt-1 text-muted">
-          You reviewed {plural(cards.length, 'card')}.
+      <div className="rounded-3xl border border-line bg-surface p-6 text-center shadow-xs sm:p-8">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-correct-bg px-3 py-1 text-xs font-bold text-correct">
+          <Icon name="check" className="size-3.5" />
+          Review Complete
+        </span>
+        <h2 className="mt-3 text-2xl font-extrabold">Great clinical session!</h2>
+        <p className="mt-1 text-sm text-muted">
+          You reviewed {plural(cards.length, 'flashcard')}.
         </p>
 
         <dl className="mt-6 grid grid-cols-3 gap-3">
           {RATINGS.map((item) => (
-            <div key={item.value} className="rounded-2xl bg-surface-2 p-4">
-              <dd className="text-2xl font-bold">{tally[item.value]}</dd>
-              <dt className="text-sm text-muted">{item.label}</dt>
+            <div key={item.value} className={`rounded-2xl p-4 ${item.tallyStyle}`}>
+              <dd className="text-2xl font-extrabold tabular-nums">{tally[item.value]}</dd>
+              <dt className="mt-0.5 text-xs font-semibold">{item.label}</dt>
             </div>
           ))}
         </dl>
@@ -211,19 +224,19 @@ export default function Study() {
             <button
               type="button"
               onClick={() => setReloadKey((value) => value + 1)}
-              className="mt-3 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+              className="mt-3 min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand hover:bg-brand-strong"
             >
               Study more
             </button>
           </>
         ) : (
-          <p className="mt-6 text-sm text-muted">
+          <p className="mt-6 text-sm font-medium text-muted">
             You are all caught up for today.
           </p>
         )}
 
         <div className="mt-4">
-          <Link to="/" className="text-sm font-semibold text-brand">
+          <Link to="/" className="text-sm font-semibold text-brand-strong hover:underline">
             Back to Home
           </Link>
         </div>
@@ -232,8 +245,14 @@ export default function Study() {
   } else {
     body = (
       <>
+        <div className="flex items-center justify-between gap-3 text-xs font-semibold tabular-nums text-muted">
+          <span>
+            Card {index + 1} of {cards.length}
+          </span>
+          <span>{Math.round((index / cards.length) * 100)}% complete</span>
+        </div>
         <div
-          className="h-2 overflow-hidden rounded-full bg-surface-2"
+          className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2"
           role="progressbar"
           aria-label="Session progress"
           aria-valuemin={0}
@@ -241,52 +260,65 @@ export default function Study() {
           aria-valuenow={index}
         >
           <div
-            className="h-full rounded-full bg-brand transition-all"
+            className="h-full rounded-full bg-brand transition-all duration-300"
             style={{ width: `${(index / cards.length) * 100}%` }}
           />
         </div>
-        <p className="mt-2 text-sm text-muted">
-          Card {index + 1} of {cards.length}
-        </p>
 
-        <div className="relative mt-4">
-          <button
-            type="button"
-            onClick={() => setFlipped(true)}
-            aria-label={flipped ? 'Card, answer shown' : 'Show answer'}
-            className="block min-h-72 w-full rounded-3xl border border-line bg-surface p-6 text-left shadow-sm sm:p-10"
-          >
-            <p className="text-xs font-semibold uppercase tracking-widest text-brand">
-              Question
-            </p>
-            <p className="mt-2 whitespace-pre-wrap break-words pr-10 text-xl font-semibold sm:text-2xl">
-              {card.front}
-            </p>
+        <div className="relative mt-5">
+          <div className="rounded-3xl border border-line bg-surface p-6 shadow-xs sm:p-9">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {currentSubjectName && (
+                  <span className="inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
+                    {currentSubjectName}
+                  </span>
+                )}
+                <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                  Prompt
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={toggleBookmark}
+                aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark this card'}
+                aria-pressed={isBookmarked}
+                className={`flex size-10 items-center justify-center rounded-xl transition ${
+                  isBookmarked
+                    ? 'bg-brand-soft text-brand-strong'
+                    : 'text-muted hover:bg-surface-2 hover:text-ink'
+                }`}
+              >
+                <Icon name="bookmark" className="size-5" filled={isBookmarked} />
+              </button>
+            </div>
 
-            {flipped ? (
-              <>
-                <hr className="my-6 border-line" />
-                <p className="text-xs font-semibold uppercase tracking-widest text-brand">
-                  Answer
+            <button
+              type="button"
+              onClick={() => setFlipped(true)}
+              aria-label={flipped ? 'Card, answer shown' : 'Show answer'}
+              className="mt-4 block min-h-52 w-full text-left"
+            >
+              <p className="whitespace-pre-wrap break-words text-lg font-semibold leading-[1.68] text-ink sm:text-xl">
+                {card.front}
+              </p>
+
+              {flipped ? (
+                <div className="mt-6 rounded-2xl border border-line border-l-4 border-l-brand bg-brand-soft/50 p-5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-brand-strong">
+                    Clinical Answer
+                  </p>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-base leading-[1.68] text-ink sm:text-lg">
+                    {card.back}
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-10 text-sm font-medium text-muted">
+                  Tap anywhere on the card to reveal the answer
                 </p>
-                <p className="mt-2 whitespace-pre-wrap break-words text-lg sm:text-xl">
-                  {card.back}
-                </p>
-              </>
-            ) : (
-              <p className="mt-8 text-sm text-muted">Tap to show the answer</p>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleBookmark}
-            aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark this card'}
-            aria-pressed={isBookmarked}
-            className="absolute right-4 top-4 rounded-xl p-2 text-brand transition hover:bg-surface-2"
-          >
-            <Icon name="bookmark" filled={isBookmarked} />
-          </button>
+              )}
+            </button>
+          </div>
         </div>
 
         <div className="mt-4">
@@ -298,10 +330,10 @@ export default function Study() {
                   type="button"
                   disabled={busy}
                   onClick={() => rate(item.value)}
-                  className={`rounded-xl py-3.5 text-sm font-semibold transition disabled:opacity-60 ${item.style}`}
+                  className={`min-h-[50px] rounded-xl py-3 text-sm font-bold transition disabled:opacity-60 ${item.style}`}
                 >
                   {item.label}
-                  <span className="ml-1.5 hidden text-xs opacity-60 md:inline">
+                  <span className="ml-1.5 hidden text-xs opacity-65 md:inline">
                     {item.key}
                   </span>
                 </button>
@@ -311,14 +343,14 @@ export default function Study() {
             <button
               type="button"
               onClick={() => setFlipped(true)}
-              className="w-full rounded-xl bg-brand py-3.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong"
+              className="min-h-[50px] w-full rounded-xl bg-brand py-3.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong"
             >
-              Show answer
+              Show Answer
             </button>
           )}
 
           {actionError && (
-            <p role="alert" className="mt-3 text-sm font-medium text-red-600 dark:text-red-400">
+            <p role="alert" className="mt-3 text-sm font-medium text-wrong">
               {actionError}
             </p>
           )}
@@ -336,13 +368,15 @@ export default function Study() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-[760px]">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">Study</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Flashcard Study
+          </h1>
           {!loading && load.data && (
-            <p className="mt-1 text-sm text-muted">
-              {plural(load.data.total_due, 'card')} due
+            <p className="mt-1 text-sm font-medium tabular-nums text-muted">
+              {plural(load.data.total_due, 'card')} due in queue
             </p>
           )}
         </div>
@@ -355,7 +389,7 @@ export default function Study() {
             id="subject-filter"
             value={subjectId}
             onChange={(event) => changeSubject(event.target.value)}
-            className="rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+            className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
           >
             <option value="">All subjects</option>
             {subjects.map((subject) => (

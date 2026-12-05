@@ -16,7 +16,7 @@ export default function ServerStatus() {
           className="mt-1 size-3 shrink-0 animate-pulse rounded-full bg-brand"
         />
         <p>
-          <span className="font-semibold">Waking up the server...</span>{' '}
+          <span className="font-semibold text-ink">Waking up the server...</span>{' '}
           <span className="text-muted">
             This can take up to a minute the first time. Please wait.
           </span>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router'
 import { api } from '../api'
+import Icon from '../components/Icon'
 
 const BACKUP_KEY = 'thaling_last_backup'
 
@@ -28,6 +29,21 @@ const ACTIONS = {
       } new again and due today.`,
   },
 }
+
+const THEME_OPTIONS = [
+  {
+    id: 'light',
+    label: 'Daylight Clinical',
+    desc: 'Soft lavender canvas & crisp white cards',
+    icon: 'sun',
+  },
+  {
+    id: 'dark',
+    label: 'Late-Night Study',
+    desc: 'Muted slate-plum canvas to reduce eye strain',
+    icon: 'moon',
+  },
+]
 
 function readLastBackup() {
   try {
@@ -73,7 +89,7 @@ function summarizeImport(result) {
 }
 
 const outlineButton =
-  'rounded-xl border border-line px-5 py-3 text-sm font-semibold text-brand transition hover:bg-surface-2 disabled:opacity-60'
+  'inline-flex min-h-[48px] items-center justify-center rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60'
 
 export default function Settings() {
   const { theme, setTheme, onLogout } = useOutletContext()
@@ -149,6 +165,7 @@ export default function Settings() {
       form.append('file', file)
       const result = await api('/import/json', { method: 'POST', body: form })
       setBackupMessage(summarizeImport(result))
+      window.dispatchEvent(new Event('thaling:subjects-changed'))
     } catch (err) {
       setBackupError(err.message)
     } finally {
@@ -157,38 +174,55 @@ export default function Settings() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold sm:text-3xl">Settings</h1>
+    <div className="mx-auto max-w-[760px]">
+      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Settings</h1>
+      <p className="mt-1 text-sm text-muted sm:text-base">
+        Customize study appearance, data backups, and session resets.
+      </p>
 
-      <section className="mt-6 rounded-2xl border border-line bg-surface p-5">
-        <h2 className="font-semibold">Appearance</h2>
-        <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-surface-2 p-1">
-          {['light', 'dark'].map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setTheme(option)}
-              aria-pressed={theme === option}
-              className={`rounded-lg py-2.5 text-sm font-semibold capitalize transition ${
-                theme === option
-                  ? 'bg-brand text-on-brand'
-                  : 'text-muted hover:text-ink'
-              }`}
-            >
-              {option}
-            </button>
-          ))}
+      <section className="mt-6 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+        <h2 className="text-base font-bold">Study Theme</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {THEME_OPTIONS.map((option) => {
+            const active = theme === option.id
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setTheme(option.id)}
+                aria-pressed={active}
+                className={`flex min-h-[72px] items-start gap-3 rounded-2xl border p-4 text-left transition ${
+                  active
+                    ? 'border-brand bg-brand-soft/60 ring-2 ring-brand/25'
+                    : 'border-line bg-surface hover:bg-surface-2'
+                }`}
+              >
+                <span
+                  className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${
+                    active ? 'bg-brand text-on-brand' : 'bg-surface-2 text-muted'
+                  }`}
+                >
+                  <Icon name={option.icon} className="size-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-ink">
+                    {option.label}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted">{option.desc}</span>
+                </span>
+              </button>
+            )
+          })}
         </div>
       </section>
 
-      <section className="mt-4 rounded-2xl border border-line bg-surface p-5">
-        <h2 className="font-semibold">Backup</h2>
-        <p className="mt-1 text-sm text-muted">
+      <section className="mt-4 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+        <h2 className="text-base font-bold">Backup &amp; Restore</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
           Save a copy of your subjects, cards, questions, notes, and results to
-          this device. If your data is ever lost, you can restore it from the
-          file. The file holds all your study material, so keep it private.
+          this device. Keep the file private since it contains all your study material.
         </p>
-        <p className="mt-2 text-xs text-muted">
+        <p className="mt-2 text-xs font-medium text-muted">
           {lastBackup
             ? `Last backup from this device: ${formatWhen(lastBackup)}`
             : 'No backup made from this device yet.'}
@@ -199,7 +233,7 @@ export default function Settings() {
             type="button"
             onClick={downloadBackup}
             disabled={exporting || importing}
-            className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
+            className="min-h-[48px] rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60"
           >
             {exporting ? 'Preparing...' : 'Download backup'}
           </button>
@@ -221,28 +255,29 @@ export default function Settings() {
         </div>
 
         <p className="mt-3 text-xs text-muted">
-          Restoring adds to what you have and never deletes anything. Items that
-          already exist are skipped, so restoring the same file twice is safe.
+          Restoring merges with existing content and skips duplicates safely.
         </p>
 
         {backupMessage && (
-          <p role="status" className="mt-3 text-sm font-medium text-brand-strong">
+          <p
+            role="status"
+            className="mt-3 rounded-xl border border-correct-border bg-correct-bg px-4 py-2.5 text-sm font-medium text-correct"
+          >
             {backupMessage}
           </p>
         )}
         {backupError && (
-          <p role="alert" className="mt-3 text-sm font-medium text-red-600 dark:text-red-400">
+          <p role="alert" className="mt-3 text-sm font-medium text-wrong">
             {backupError}
           </p>
         )}
       </section>
 
-      <section className="mt-4 rounded-2xl border border-line bg-surface p-5">
-        <h2 className="font-semibold">Progress</h2>
-        <p className="mt-1 text-sm text-muted">
-          Start fresh to see how much you improve. Your cards, questions, notes,
-          and bookmarks are always kept. Download a backup first if you want to
-          keep your old results.
+      <section className="mt-4 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+        <h2 className="text-base font-bold">Reset Progress</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
+          Start fresh to measure improvement. Your cards, questions, notes,
+          and bookmarks are always preserved.
         </p>
 
         <div className="mt-4 space-y-3">
@@ -252,11 +287,11 @@ export default function Settings() {
                 key={key}
                 role="alertdialog"
                 aria-label={action.title}
-                className="rounded-xl border border-warn bg-surface-2 p-4"
+                className="rounded-xl border border-wrong-border bg-wrong-bg/60 p-4"
               >
-                <p className="font-semibold">{action.title}</p>
+                <p className="font-bold text-ink">{action.title}</p>
                 <p className="mt-1 text-sm text-muted">{action.detail}</p>
-                <p className="mt-2 text-sm font-semibold text-warn">
+                <p className="mt-2 text-sm font-bold text-wrong">
                   This cannot be undone.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-3">
@@ -264,7 +299,7 @@ export default function Settings() {
                     type="button"
                     onClick={() => runReset(key)}
                     disabled={busy}
-                    className="rounded-xl bg-warn px-5 py-2.5 text-sm font-semibold text-app transition hover:opacity-90 disabled:opacity-60"
+                    className="min-h-[44px] rounded-xl bg-wrong px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60 dark:text-[#2a0d16]"
                   >
                     {busy ? 'Resetting...' : 'Yes, reset'}
                   </button>
@@ -272,7 +307,7 @@ export default function Settings() {
                     type="button"
                     onClick={() => setConfirming(null)}
                     disabled={busy}
-                    className="rounded-xl border border-line px-5 py-2.5 text-sm font-semibold text-brand transition hover:bg-surface disabled:opacity-60"
+                    className="min-h-[44px] rounded-xl border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60"
                   >
                     Cancel
                   </button>
@@ -288,7 +323,7 @@ export default function Settings() {
                   setError('')
                 }}
                 disabled={busy}
-                className="block w-full rounded-xl border border-warn px-5 py-3 text-left text-sm font-semibold text-warn transition hover:bg-surface-2 disabled:opacity-60 sm:w-auto"
+                className="block min-h-[48px] w-full rounded-xl border border-wrong-border bg-surface px-5 py-3 text-left text-sm font-semibold text-wrong transition hover:bg-wrong-bg/50 disabled:opacity-60 sm:w-auto"
               >
                 {action.button}
               </button>
@@ -297,19 +332,22 @@ export default function Settings() {
         </div>
 
         {message && (
-          <p role="status" className="mt-4 text-sm font-medium text-brand-strong">
+          <p
+            role="status"
+            className="mt-4 rounded-xl border border-correct-border bg-correct-bg px-4 py-2.5 text-sm font-medium text-correct"
+          >
             {message}
           </p>
         )}
         {error && (
-          <p role="alert" className="mt-4 text-sm font-medium text-red-600 dark:text-red-400">
+          <p role="alert" className="mt-4 text-sm font-medium text-wrong">
             {error}
           </p>
         )}
       </section>
 
-      <section className="mt-4 rounded-2xl border border-line bg-surface p-5">
-        <h2 className="font-semibold">Account</h2>
+      <section className="mt-4 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+        <h2 className="text-base font-bold">Account</h2>
         <button type="button" onClick={onLogout} className={`mt-3 ${outlineButton}`}>
           Log out
         </button>

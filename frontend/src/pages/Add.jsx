@@ -6,26 +6,29 @@ import ScreenshotTab from '../components/ScreenshotTab'
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
 const inputClass =
-  'w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+  'min-h-[48px] w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
 const labelClass = 'block text-sm font-semibold'
 const primaryButton =
-  'rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60'
+  'min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60'
 
 const TABS = [
-  { id: 'card', label: 'Card' },
+  { id: 'card', label: 'Flashcard' },
   { id: 'question', label: 'Question' },
-  { id: 'screenshot', label: 'Screenshot' },
+  { id: 'screenshot', label: 'Screenshot AI' },
 ]
 
 function Notice({ added, noun, subjectId }) {
   if (added === 0) return null
   const tab = noun === 'card' ? 'cards' : 'questions'
   return (
-    <p role="status" className="text-sm font-medium text-brand-strong">
+    <p
+      role="status"
+      className="rounded-xl border border-correct-border bg-correct-bg px-4 py-3 text-sm font-medium text-correct"
+    >
       Saved. {plural(added, noun)} added in this session.{' '}
       <Link
         to={`/library?subject=${subjectId}&tab=${tab}`}
-        className="underline hover:opacity-80"
+        className="font-bold underline hover:opacity-80"
       >
         View in Library
       </Link>
@@ -36,7 +39,7 @@ function Notice({ added, noun, subjectId }) {
 function ErrorText({ message }) {
   if (!message) return null
   return (
-    <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">
+    <p role="alert" className="text-sm font-medium text-wrong">
       {message}
     </p>
   )
@@ -83,10 +86,10 @@ function CardForm({ subjectId }) {
   }
 
   return (
-    <form onSubmit={submit} onKeyDown={onKeyDown} className="mt-5 space-y-5">
+    <form onSubmit={submit} onKeyDown={onKeyDown} className="space-y-5">
       <div>
         <label htmlFor="card-front" className={labelClass}>
-          Front (question or term)
+          Front (question or clinical term)
         </label>
         <textarea
           id="card-front"
@@ -94,7 +97,7 @@ function CardForm({ subjectId }) {
           value={front}
           onChange={(event) => setFront(event.target.value)}
           rows={3}
-          placeholder="For example: Antidote for heparin?"
+          placeholder="For example: Antidote for heparin toxicity?"
           className={`${inputClass} mt-2`}
         />
       </div>
@@ -209,10 +212,10 @@ function QuestionForm({ subjectId }) {
   }
 
   return (
-    <form onSubmit={submit} onKeyDown={onKeyDown} className="mt-5 space-y-5">
+    <form onSubmit={submit} onKeyDown={onKeyDown} className="space-y-5">
       <div>
         <label htmlFor="question-text" className={labelClass}>
-          Question
+          Clinical Scenario / Question
         </label>
         <textarea
           id="question-text"
@@ -220,13 +223,13 @@ function QuestionForm({ subjectId }) {
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           rows={3}
-          placeholder="Type the question"
+          placeholder="Type the patient scenario or board question"
           className={`${inputClass} mt-2`}
         />
       </div>
 
       <fieldset>
-        <legend className={labelClass}>Choices</legend>
+        <legend className={labelClass}>Answer Choices</legend>
         <p className="mt-1 text-xs text-muted">
           Select the circle next to the correct answer.
         </p>
@@ -241,7 +244,7 @@ function QuestionForm({ subjectId }) {
                 aria-label={`Mark choice ${LETTERS[index]} as correct`}
                 className="size-5 shrink-0 accent-brand"
               />
-              <span className="w-5 shrink-0 text-sm font-semibold text-muted">
+              <span className="w-5 shrink-0 text-sm font-bold text-muted">
                 {LETTERS[index]}
               </span>
               <input
@@ -268,7 +271,7 @@ function QuestionForm({ subjectId }) {
           <button
             type="button"
             onClick={addChoice}
-            className="mt-3 text-sm font-semibold text-brand"
+            className="mt-3 text-sm font-semibold text-brand-strong"
           >
             + Add another choice
           </button>
@@ -277,14 +280,14 @@ function QuestionForm({ subjectId }) {
 
       <div>
         <label htmlFor="question-rationale" className={labelClass}>
-          Rationale <span className="font-normal text-muted">(optional)</span>
+          Clinical Rationale <span className="font-normal text-muted">(optional)</span>
         </label>
         <textarea
           id="question-rationale"
           value={rationale}
           onChange={(event) => setRationale(event.target.value)}
           rows={3}
-          placeholder="Why is this the correct answer?"
+          placeholder="Why is this the nursing priority? (Tip: start a line with 'Nursing Priority:' to highlight it)"
           className={`${inputClass} mt-2`}
         />
       </div>
@@ -338,7 +341,7 @@ export default function Add() {
         <button
           type="button"
           onClick={() => setReloadKey((value) => value + 1)}
-          className="mt-4 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
         >
           Try again
         </button>
@@ -350,14 +353,14 @@ export default function Add() {
     )
   } else if (subjects.length === 0) {
     content = (
-      <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-        <p className="font-semibold">Create a subject first</p>
+      <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
+        <p className="font-bold">Create a subject first</p>
         <p className="mt-1 text-sm text-muted">
           Cards and questions belong to a subject, like Pharmacology.
         </p>
         <Link
           to="/"
-          className="mt-4 inline-block rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
         >
           Go to Home
         </Link>
@@ -368,7 +371,7 @@ export default function Add() {
       <>
         <div className="mt-6">
           <label htmlFor="add-subject" className={labelClass}>
-            Subject
+            Clinical Subject
           </label>
           <select
             id="add-subject"
@@ -392,8 +395,10 @@ export default function Add() {
               type="button"
               onClick={() => setTab(item.id)}
               aria-pressed={tab === item.id}
-              className={`rounded-lg py-2.5 text-sm font-semibold transition ${
-                tab === item.id ? 'bg-brand text-on-brand' : 'text-muted hover:text-ink'
+              className={`min-h-[44px] rounded-lg py-2.5 text-xs font-semibold transition sm:text-sm ${
+                tab === item.id
+                  ? 'bg-brand text-on-brand shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               {item.label}
@@ -401,29 +406,35 @@ export default function Add() {
           ))}
         </div>
 
-        <div hidden={tab !== 'card'}>
-          <CardForm subjectId={selected} />
-        </div>
-        <div hidden={tab !== 'question'}>
-          <QuestionForm subjectId={selected} />
-        </div>
-        <div hidden={tab !== 'screenshot'}>
-          <ScreenshotTab subjectId={selected} />
+        <div className="mt-5 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+          <div hidden={tab !== 'card'}>
+            <CardForm subjectId={selected} />
+          </div>
+          <div hidden={tab !== 'question'}>
+            <QuestionForm subjectId={selected} />
+          </div>
+          <div hidden={tab !== 'screenshot'}>
+            <ScreenshotTab subjectId={selected} />
+          </div>
         </div>
       </>
     )
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-[760px]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">Add content</h1>
-          <p className="mt-1 text-muted">Add cards and questions to your subjects.</p>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Add Content
+          </h1>
+          <p className="mt-1 text-sm text-muted sm:text-base">
+            Add flashcards, board-style questions, or extract from screenshots.
+          </p>
         </div>
         <Link
           to={`/library${selected ? `?subject=${selected}` : ''}`}
-          className="rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-brand transition hover:bg-surface-2"
+          className="inline-flex min-h-[44px] items-center rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-brand-strong transition hover:bg-surface-2"
         >
           Manage library
         </Link>

@@ -4,10 +4,10 @@ import { api } from '../api'
 import { prepareImage } from '../utils/image'
 
 const inputClass =
-  'w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+  'min-h-[48px] w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
 const labelClass = 'block text-sm font-semibold'
 const primaryButton =
-  'rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60'
+  'min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60'
 
 const LETTERS = 'ABCDEF'
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
@@ -188,14 +188,14 @@ export default function ScreenshotTab({ subjectId }) {
 
   if (drafts === null) {
     return (
-      <div className="mt-5 space-y-5">
-        <div className="rounded-2xl border border-line bg-surface-2 p-4 text-sm text-muted">
-          <p className="font-semibold text-ink">For the best results</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5">
+      <div className="space-y-5">
+        <div className="rounded-xl border border-line border-l-4 border-l-brand bg-brand-soft/55 p-4 text-sm text-muted">
+          <p className="font-bold text-brand-strong">For the best extraction results</p>
+          <ul className="mt-1.5 list-disc space-y-1 pl-5 leading-relaxed">
             <li>Use a clear, cropped screenshot of notes, slides, or a question.</li>
             <li>Question count is chosen automatically based on your image (up to 10).</li>
-            <li>Busy slides with lots of small text give weaker questions.</li>
-            <li>Do not upload anything with personal information.</li>
+            <li>Busy slides with tiny text produce weaker questions.</li>
+            <li>Do not upload anything with personal or patient-identifying information.</li>
           </ul>
         </div>
 
@@ -204,16 +204,16 @@ export default function ScreenshotTab({ subjectId }) {
             <img
               src={image.url}
               alt="Your selected screenshot"
-              className="max-h-80 w-full rounded-2xl border border-line object-contain bg-surface"
+              className="max-h-80 w-full rounded-2xl border border-line bg-app object-contain"
             />
-            <label className="mt-3 inline-block cursor-pointer text-sm font-semibold text-brand">
+            <label className="mt-3 inline-block cursor-pointer text-sm font-semibold text-brand-strong hover:underline">
               Choose a different image
               <input type="file" accept="image/*" onChange={onPick} className="sr-only" />
             </label>
           </div>
         ) : (
-          <label className="flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed border-line p-10 text-center transition hover:bg-surface-2">
-            <span className="text-base font-semibold text-brand">
+          <label className="flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed border-line-strong bg-app/50 p-10 text-center transition hover:bg-surface-2">
+            <span className="text-base font-bold text-brand-strong">
               Choose a screenshot or photo
             </span>
             <span className="mt-1 text-sm text-muted">
@@ -224,7 +224,7 @@ export default function ScreenshotTab({ subjectId }) {
         )}
 
         {error && (
-          <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm font-medium text-wrong">
             {error}
           </p>
         )}
@@ -244,9 +244,9 @@ export default function ScreenshotTab({ subjectId }) {
             </p>
           )}
           {usage && (
-            <p className="mt-2 text-center text-xs text-muted">
+            <p className="mt-2 text-center text-xs font-medium tabular-nums text-muted">
               {limitReached
-                ? 'You reached today\'s limit. It resets at midnight.'
+                ? "You reached today's limit. It resets at midnight."
                 : `${usage.remaining} of ${usage.limit} generations left today`}
             </p>
           )}
@@ -256,9 +256,9 @@ export default function ScreenshotTab({ subjectId }) {
   }
 
   return (
-    <div className="mt-5 space-y-5">
+    <div className="space-y-5">
       {image && (
-        <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-3">
+        <div className="flex items-center gap-4 rounded-2xl border border-line bg-app/60 p-3">
           <img
             src={image.url}
             alt="The image the questions came from"
@@ -270,7 +270,7 @@ export default function ScreenshotTab({ subjectId }) {
               href={image.url}
               target="_blank"
               rel="noreferrer"
-              className="font-semibold text-brand"
+              className="font-semibold text-brand-strong hover:underline"
             >
               Open full size
             </a>
@@ -279,21 +279,24 @@ export default function ScreenshotTab({ subjectId }) {
       )}
 
       {drafts.length > 0 && (
-        <div className="rounded-2xl border border-warn/50 bg-surface-2 p-4 text-sm">
-          <p className="font-semibold">Check every answer before saving</p>
-          <p className="mt-1 text-muted">
-            The AI can make mistakes. Compare each question and answer with your
-            notes, edit anything that is wrong, and remove drafts you do not want.
+        <div className="rounded-2xl border border-warn-border bg-warn-bg p-4 text-sm">
+          <p className="font-bold text-warn">Verify clinical accuracy before saving</p>
+          <p className="mt-1 text-ink/90">
+            The AI can make mistakes. Compare each question, dosage, and rationale with
+            your notes, edit anything inaccurate, and remove unwanted drafts.
           </p>
         </div>
       )}
 
       {savedCount > 0 && (
-        <p role="status" className="text-sm font-medium text-brand-strong">
+        <p
+          role="status"
+          className="rounded-xl border border-correct-border bg-correct-bg px-4 py-3 text-sm font-medium text-correct"
+        >
           Saved. {plural(savedCount, 'question')} added to this subject.{' '}
           <Link
             to={`/library?subject=${subjectId}&tab=questions`}
-            className="underline hover:opacity-80"
+            className="font-bold underline hover:opacity-80"
           >
             View or edit in Library
           </Link>
@@ -301,8 +304,8 @@ export default function ScreenshotTab({ subjectId }) {
       )}
 
       {drafts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line p-8 text-center">
-          <p className="font-semibold">
+        <div className="rounded-2xl border border-dashed border-line-strong p-8 text-center">
+          <p className="font-bold">
             {savedCount > 0 ? 'All done' : 'No questions to review'}
           </p>
           <p className="mt-1 text-sm text-muted">
@@ -315,7 +318,7 @@ export default function ScreenshotTab({ subjectId }) {
         drafts.map((draft, position) => (
           <article
             key={draft.id}
-            className="rounded-2xl border border-line bg-surface p-5"
+            className="rounded-2xl border border-line bg-app/50 p-5"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-bold">Question {position + 1}</h3>
@@ -347,7 +350,7 @@ export default function ScreenshotTab({ subjectId }) {
                     aria-label={`Mark choice ${LETTERS[index]} as correct`}
                     className="size-5 shrink-0 accent-brand"
                   />
-                  <span className="w-5 shrink-0 text-sm font-semibold text-muted">
+                  <span className="w-5 shrink-0 text-sm font-bold text-muted">
                     {LETTERS[index]}
                   </span>
                   <input
@@ -372,7 +375,7 @@ export default function ScreenshotTab({ subjectId }) {
             />
 
             {problems[position] && (
-              <p role="alert" className="mt-3 text-sm font-medium text-red-600 dark:text-red-400">
+              <p role="alert" className="mt-3 text-sm font-medium text-wrong">
                 {problems[position]}
               </p>
             )}
@@ -381,7 +384,7 @@ export default function ScreenshotTab({ subjectId }) {
       )}
 
       {saveError && (
-        <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm font-medium text-wrong">
           {saveError}
         </p>
       )}
@@ -400,7 +403,7 @@ export default function ScreenshotTab({ subjectId }) {
         <button
           type="button"
           onClick={startOver}
-          className="rounded-xl border border-line px-5 py-3 text-sm font-semibold text-brand transition hover:bg-surface-2"
+          className="min-h-[48px] rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-brand-strong transition hover:bg-surface-2"
         >
           {drafts.length === 0 ? 'Add another image' : 'Start over'}
         </button>

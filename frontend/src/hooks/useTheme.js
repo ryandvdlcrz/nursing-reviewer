@@ -21,7 +21,7 @@ export default function useTheme() {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#130d22' : '#f5f1ff')
+      meta.setAttribute('content', theme === 'dark' ? '#12101B' : '#F8F7FC')
     }
   }, [theme])
 

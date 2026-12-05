@@ -28,12 +28,12 @@ const CARD_FILTERS = [
 ]
 
 const inputClass =
-  'w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
+  'min-h-[48px] w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30'
 const labelClass = 'block text-sm font-semibold'
 const primaryButton =
-  'rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60'
+  'min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong disabled:opacity-60'
 const secondaryButton =
-  'rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-surface-2 disabled:opacity-60'
+  'min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60'
 
 function QuestionEditor({ item, subjects, onSave, onCancel }) {
   const [subjectId, setSubjectId] = useState(String(item.subject_id))
@@ -113,7 +113,7 @@ function QuestionEditor({ item, subjects, onSave, onCancel }) {
     <form
       onSubmit={submit}
       onKeyDown={onKeyDown}
-      className="rounded-2xl border-2 border-brand bg-surface p-5 space-y-4"
+      className="space-y-4 rounded-2xl border-2 border-brand bg-surface p-5 shadow-xs sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-bold text-brand-strong">Edit question</p>
@@ -175,7 +175,7 @@ function QuestionEditor({ item, subjects, onSave, onCancel }) {
                 aria-label={`Mark choice ${LETTERS[index]} as correct`}
                 className="size-5 shrink-0 accent-brand"
               />
-              <span className="w-5 shrink-0 text-sm font-semibold text-muted">
+              <span className="w-5 shrink-0 text-sm font-bold text-muted">
                 {LETTERS[index]}
               </span>
               <input
@@ -202,7 +202,7 @@ function QuestionEditor({ item, subjects, onSave, onCancel }) {
           <button
             type="button"
             onClick={addChoice}
-            className="mt-3 text-sm font-semibold text-brand"
+            className="mt-3 text-sm font-semibold text-brand-strong"
           >
             + Add another choice
           </button>
@@ -224,7 +224,7 @@ function QuestionEditor({ item, subjects, onSave, onCancel }) {
       </div>
 
       {error && (
-        <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm font-medium text-wrong">
           {error}
         </p>
       )}
@@ -292,11 +292,11 @@ function QuestionItem({
   }
 
   return (
-    <article className="rounded-2xl border border-line bg-surface p-5">
+    <article className="rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {showSubject && subjectName && (
-            <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-brand-strong">
+            <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
               {subjectName}
             </span>
           )}
@@ -311,7 +311,11 @@ function QuestionItem({
             onClick={() => onToggleBookmark(item)}
             aria-label={item.bookmarked ? 'Remove bookmark' : 'Bookmark question'}
             aria-pressed={item.bookmarked}
-            className="rounded-xl p-2 text-brand transition hover:bg-surface-2"
+            className={`rounded-xl p-2 transition ${
+              item.bookmarked
+                ? 'bg-brand-soft text-brand-strong'
+                : 'text-muted hover:bg-surface-2 hover:text-ink'
+            }`}
           >
             <Icon name="bookmark" className="size-4" filled={item.bookmarked} />
           </button>
@@ -319,7 +323,7 @@ function QuestionItem({
             type="button"
             onClick={onStartEdit}
             aria-label="Edit question"
-            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-surface-2"
+            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-brand-strong transition hover:bg-surface-2"
           >
             <Icon name="edit" className="size-4" />
             Edit
@@ -331,7 +335,7 @@ function QuestionItem({
               onStartDelete()
             }}
             aria-label="Delete question"
-            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface-2 hover:text-warn"
+            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-wrong-bg hover:text-wrong"
           >
             <Icon name="trash" className="size-4" />
             Delete
@@ -339,11 +343,11 @@ function QuestionItem({
         </div>
       </div>
 
-      <p className="mt-3 whitespace-pre-wrap break-words font-semibold">
+      <p className="mt-3 whitespace-pre-wrap break-words text-base font-semibold leading-[1.65]">
         {item.question}
       </p>
 
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-3.5 space-y-2">
         {item.choices.map((choice, index) => {
           const isCorrect = index === item.correct_index
           return (
@@ -351,18 +355,25 @@ function QuestionItem({
               key={index}
               className={`flex items-start gap-3 rounded-xl border px-3.5 py-2.5 text-sm ${
                 isCorrect
-                  ? 'border-brand bg-surface-2 font-medium'
+                  ? 'border-correct-border bg-correct-bg font-medium'
                   : 'border-line bg-surface'
               }`}
             >
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-bold text-brand-strong">
+              <span
+                className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                  isCorrect
+                    ? 'bg-correct text-white dark:text-[#0d2417]'
+                    : 'bg-surface-2 text-brand-strong'
+                }`}
+              >
                 {LETTERS[index]}
               </span>
-              <span className="min-w-0 flex-1 whitespace-pre-wrap break-words pt-0.5">
+              <span className="min-w-0 flex-1 whitespace-pre-wrap break-words pt-0.5 leading-[1.6]">
                 {choice}
               </span>
               {isCorrect && (
-                <span className="shrink-0 pt-0.5 text-xs font-semibold text-brand-strong">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-xs font-bold text-correct">
+                  <Icon name="check" className="size-3.5" />
                   Correct
                 </span>
               )}
@@ -372,11 +383,11 @@ function QuestionItem({
       </ul>
 
       {item.rationale && (
-        <div className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-            Rationale
+        <div className="mt-3.5 rounded-xl border border-line border-l-4 border-l-brand bg-brand-soft/50 p-4 text-sm">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-strong">
+            Clinical Rationale
           </p>
-          <p className="mt-1 whitespace-pre-wrap break-words text-ink">
+          <p className="mt-1 whitespace-pre-wrap break-words leading-[1.65] text-ink">
             {item.rationale}
           </p>
         </div>
@@ -386,14 +397,14 @@ function QuestionItem({
         <div
           role="alertdialog"
           aria-label="Delete this question?"
-          className="mt-4 rounded-xl border border-warn bg-surface-2 p-4"
+          className="mt-4 rounded-xl border border-wrong-border bg-wrong-bg/60 p-4"
         >
-          <p className="text-sm font-semibold">Delete this question?</p>
+          <p className="text-sm font-bold text-ink">Delete this question?</p>
           <p className="mt-1 text-xs text-muted">
             Its notes will also be removed. This cannot be undone.
           </p>
           {error && (
-            <p role="alert" className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
+            <p role="alert" className="mt-2 text-xs font-medium text-wrong">
               {error}
             </p>
           )}
@@ -402,7 +413,7 @@ function QuestionItem({
               type="button"
               onClick={confirmDelete}
               disabled={busy}
-              className="rounded-xl bg-warn px-4 py-2 text-xs font-semibold text-app transition hover:opacity-90 disabled:opacity-60"
+              className="rounded-xl bg-wrong px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60 dark:text-[#2a0d16]"
             >
               {busy ? 'Deleting...' : 'Yes, delete'}
             </button>
@@ -410,7 +421,7 @@ function QuestionItem({
               type="button"
               onClick={onCancelDelete}
               disabled={busy}
-              className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-brand transition hover:bg-surface-2 disabled:opacity-60"
+              className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60"
             >
               Cancel
             </button>
@@ -461,7 +472,7 @@ function CardEditor({ item, subjects, onSave, onCancel }) {
     <form
       onSubmit={submit}
       onKeyDown={onKeyDown}
-      className="rounded-2xl border-2 border-brand bg-surface p-5 space-y-4"
+      className="space-y-4 rounded-2xl border-2 border-brand bg-surface p-5 shadow-xs sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-bold text-brand-strong">Edit card</p>
@@ -521,7 +532,7 @@ function CardEditor({ item, subjects, onSave, onCancel }) {
       </div>
 
       {error && (
-        <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm font-medium text-wrong">
           {error}
         </p>
       )}
@@ -589,11 +600,11 @@ function CardItem({
   }
 
   return (
-    <article className="rounded-2xl border border-line bg-surface p-5">
+    <article className="rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           {showSubject && subjectName && (
-            <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-brand-strong">
+            <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
               {subjectName}
             </span>
           )}
@@ -605,7 +616,11 @@ function CardItem({
             onClick={() => onToggleBookmark(item)}
             aria-label={item.bookmarked ? 'Remove bookmark' : 'Bookmark card'}
             aria-pressed={item.bookmarked}
-            className="rounded-xl p-2 text-brand transition hover:bg-surface-2"
+            className={`rounded-xl p-2 transition ${
+              item.bookmarked
+                ? 'bg-brand-soft text-brand-strong'
+                : 'text-muted hover:bg-surface-2 hover:text-ink'
+            }`}
           >
             <Icon name="bookmark" className="size-4" filled={item.bookmarked} />
           </button>
@@ -613,7 +628,7 @@ function CardItem({
             type="button"
             onClick={onStartEdit}
             aria-label="Edit card"
-            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-surface-2"
+            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-brand-strong transition hover:bg-surface-2"
           >
             <Icon name="edit" className="size-4" />
             Edit
@@ -625,7 +640,7 @@ function CardItem({
               onStartDelete()
             }}
             aria-label="Delete card"
-            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface-2 hover:text-warn"
+            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted transition hover:bg-wrong-bg hover:text-wrong"
           >
             <Icon name="trash" className="size-4" />
             Delete
@@ -635,19 +650,19 @@ function CardItem({
 
       <div className="mt-3 space-y-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-            Front
+          <p className="text-xs font-bold uppercase tracking-wider text-muted">
+            Prompt
           </p>
-          <p className="mt-1 whitespace-pre-wrap break-words font-semibold">
+          <p className="mt-1 whitespace-pre-wrap break-words text-base font-semibold leading-[1.65]">
             {item.front}
           </p>
         </div>
         <hr className="border-line" />
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-            Back
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-strong">
+            Answer
           </p>
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm sm:text-base">
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-[1.65] sm:text-base">
             {item.back}
           </p>
         </div>
@@ -657,14 +672,14 @@ function CardItem({
         <div
           role="alertdialog"
           aria-label="Delete this card?"
-          className="mt-4 rounded-xl border border-warn bg-surface-2 p-4"
+          className="mt-4 rounded-xl border border-wrong-border bg-wrong-bg/60 p-4"
         >
-          <p className="text-sm font-semibold">Delete this card?</p>
+          <p className="text-sm font-bold text-ink">Delete this card?</p>
           <p className="mt-1 text-xs text-muted">
             Its study schedule and notes will also be removed. This cannot be undone.
           </p>
           {error && (
-            <p role="alert" className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
+            <p role="alert" className="mt-2 text-xs font-medium text-wrong">
               {error}
             </p>
           )}
@@ -673,7 +688,7 @@ function CardItem({
               type="button"
               onClick={confirmDelete}
               disabled={busy}
-              className="rounded-xl bg-warn px-4 py-2 text-xs font-semibold text-app transition hover:opacity-90 disabled:opacity-60"
+              className="rounded-xl bg-wrong px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60 dark:text-[#2a0d16]"
             >
               {busy ? 'Deleting...' : 'Yes, delete'}
             </button>
@@ -681,7 +696,7 @@ function CardItem({
               type="button"
               onClick={onCancelDelete}
               disabled={busy}
-              className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-brand transition hover:bg-surface-2 disabled:opacity-60"
+              className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60"
             >
               Cancel
             </button>
@@ -748,11 +763,11 @@ function SubjectBar({
   }
 
   return (
-    <section className="mt-4 rounded-2xl border border-line bg-surface p-4">
+    <section className="mt-4 rounded-2xl border border-line bg-surface p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate font-bold">{subject.name}</h2>
-          <p className="text-xs text-muted">
+          <p className="text-xs font-medium tabular-nums text-muted">
             {plural(questionCount, 'question')} · {plural(cardCount, 'card')}
           </p>
         </div>
@@ -766,7 +781,7 @@ function SubjectBar({
                 setDeleting(false)
                 setError('')
               }}
-              className="rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-brand transition hover:bg-surface-2"
+              className="rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-brand-strong transition hover:bg-surface-2"
             >
               Rename
             </button>
@@ -777,7 +792,7 @@ function SubjectBar({
                 setRenaming(false)
                 setError('')
               }}
-              className="rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface-2 hover:text-warn"
+              className="rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-wrong-bg hover:text-wrong"
             >
               Delete
             </button>
@@ -811,14 +826,14 @@ function SubjectBar({
                   setError('')
                 }}
                 disabled={busy}
-                className="rounded-xl border border-line px-4 py-2 text-xs font-semibold text-brand transition hover:bg-surface-2 disabled:opacity-60"
+                className="rounded-xl border border-line px-4 py-2 text-xs font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60"
               >
                 Cancel
               </button>
             </div>
           </div>
           {error && (
-            <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
+            <p role="alert" className="text-xs font-medium text-wrong">
               {error}
             </p>
           )}
@@ -829,15 +844,15 @@ function SubjectBar({
         <div
           role="alertdialog"
           aria-label={`Delete ${subject.name}?`}
-          className="mt-3 rounded-xl border border-warn bg-surface-2 p-4"
+          className="mt-3 rounded-xl border border-wrong-border bg-wrong-bg/60 p-4"
         >
-          <p className="text-sm font-semibold">Delete {subject.name}?</p>
+          <p className="text-sm font-bold text-ink">Delete {subject.name}?</p>
           <p className="mt-1 text-xs text-muted">
             This permanently deletes all {plural(cardCount, 'card')},{' '}
             {plural(questionCount, 'question')}, and their notes. This cannot be undone.
           </p>
           {error && (
-            <p role="alert" className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
+            <p role="alert" className="mt-2 text-xs font-medium text-wrong">
               {error}
             </p>
           )}
@@ -846,7 +861,7 @@ function SubjectBar({
               type="button"
               onClick={confirmDelete}
               disabled={busy}
-              className="rounded-xl bg-warn px-4 py-2 text-xs font-semibold text-app transition hover:opacity-90 disabled:opacity-60"
+              className="rounded-xl bg-wrong px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60 dark:text-[#2a0d16]"
             >
               {busy ? 'Deleting...' : 'Yes, delete'}
             </button>
@@ -857,7 +872,7 @@ function SubjectBar({
                 setError('')
               }}
               disabled={busy}
-              className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-brand transition hover:bg-surface-2 disabled:opacity-60"
+              className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-brand-strong transition hover:bg-surface-2 disabled:opacity-60"
             >
               Cancel
             </button>
@@ -1086,6 +1101,7 @@ export default function Library() {
         .map((s) => (s.id === updated.id ? updated : s))
         .sort((a, b) => a.name.localeCompare(b.name)),
     }))
+    window.dispatchEvent(new Event('thaling:subjects-changed'))
   }
 
   function handleSubjectDeleted(subjectId) {
@@ -1098,6 +1114,7 @@ export default function Library() {
     setEditingId(null)
     setDeletingId(null)
     updateParams('', tab)
+    window.dispatchEvent(new Event('thaling:subjects-changed'))
   }
 
   const addLink = `/add${selectedSubject ? `?subject=${selectedSubject}` : ''}`
@@ -1121,7 +1138,7 @@ export default function Library() {
         <button
           type="button"
           onClick={() => setReloadKey((value) => value + 1)}
-          className="mt-4 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
         >
           Try again
         </button>
@@ -1129,14 +1146,14 @@ export default function Library() {
     )
   } else if ((subjects ?? []).length === 0) {
     body = (
-      <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-        <p className="font-semibold">Create a subject first</p>
+      <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
+        <p className="font-bold">Create a subject first</p>
         <p className="mt-1 text-sm text-muted">
           Cards and questions belong to a subject, like Pharmacology.
         </p>
         <Link
           to="/"
-          className="mt-4 inline-block rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+          className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
         >
           Go to Home
         </Link>
@@ -1184,7 +1201,7 @@ export default function Library() {
               aria-label={
                 tab === 'questions' ? 'Search questions' : 'Search cards'
               }
-              className="w-full rounded-xl border border-line bg-surface py-3 pl-12 pr-4 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+              className="min-h-[48px] w-full rounded-xl border border-line bg-surface py-3 pl-12 pr-4 text-base text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
             />
           </div>
         </div>
@@ -1205,9 +1222,9 @@ export default function Library() {
             type="button"
             onClick={() => changeTab('questions')}
             aria-pressed={tab === 'questions'}
-            className={`rounded-lg py-2.5 text-sm font-semibold transition ${
+            className={`min-h-[44px] rounded-lg py-2.5 text-sm font-semibold tabular-nums transition ${
               tab === 'questions'
-                ? 'bg-brand text-on-brand'
+                ? 'bg-brand text-on-brand shadow-xs'
                 : 'text-muted hover:text-ink'
             }`}
           >
@@ -1217,9 +1234,9 @@ export default function Library() {
             type="button"
             onClick={() => changeTab('cards')}
             aria-pressed={tab === 'cards'}
-            className={`rounded-lg py-2.5 text-sm font-semibold transition ${
+            className={`min-h-[44px] rounded-lg py-2.5 text-sm font-semibold tabular-nums transition ${
               tab === 'cards'
-                ? 'bg-brand text-on-brand'
+                ? 'bg-brand text-on-brand shadow-xs'
                 : 'text-muted hover:text-ink'
             }`}
           >
@@ -1234,7 +1251,7 @@ export default function Library() {
               type="button"
               onClick={() => setFilter(option.id)}
               aria-pressed={filter === option.id}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`min-h-[36px] rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                 filter === option.id
                   ? 'border-brand bg-brand text-on-brand'
                   : 'border-line bg-surface text-muted hover:bg-surface-2 hover:text-ink'
@@ -1246,15 +1263,15 @@ export default function Library() {
         </div>
 
         {actionError && (
-          <p role="alert" className="mt-4 text-sm font-medium text-red-600 dark:text-red-400">
+          <p role="alert" className="mt-4 text-sm font-medium text-wrong">
             {actionError}
           </p>
         )}
 
         <div className="mt-5 space-y-4">
           {activeScoped.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line p-8 text-center">
-              <p className="font-semibold">
+            <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
+              <p className="font-bold">
                 No {tab === 'questions' ? 'questions' : 'cards'} here yet
               </p>
               <p className="mt-1 text-sm text-muted">
@@ -1264,14 +1281,14 @@ export default function Library() {
               </p>
               <Link
                 to={addLink}
-                className="mt-4 inline-block rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+                className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand hover:bg-brand-strong"
               >
                 Add content
               </Link>
             </div>
           ) : activeFiltered.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line p-8 text-center">
-              <p className="font-semibold">No matching {tab}</p>
+            <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
+              <p className="font-bold">No matching {tab}</p>
               <p className="mt-1 text-sm text-muted">
                 Try a different search term or clear your filters.
               </p>
@@ -1282,7 +1299,7 @@ export default function Library() {
                     setQuery('')
                     setFilter('all')
                   }}
-                  className="mt-4 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-brand transition hover:bg-surface-2"
+                  className="mt-4 min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold text-brand-strong transition hover:bg-surface-2"
                 >
                   Clear filters
                 </button>
@@ -1345,17 +1362,19 @@ export default function Library() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-4xl">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">Library</h1>
-          <p className="mt-1 text-muted">
-            Browse, edit, and organize your questions and cards.
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Study Library
+          </h1>
+          <p className="mt-1 text-sm text-muted sm:text-base">
+            Browse, edit, and organize your questions and flashcards.
           </p>
         </div>
         <Link
           to={addLink}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand transition hover:bg-brand-strong"
         >
           <Icon name="plus" className="size-4" />
           Add content
