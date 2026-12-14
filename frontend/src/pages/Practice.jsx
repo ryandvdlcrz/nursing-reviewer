@@ -127,7 +127,7 @@ export default function Practice({ mode }) {
       <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
         <p className="font-bold">No questions yet</p>
         <p className="mt-1 text-sm text-muted">
-          Add multiple-choice questions first, by hand or from a screenshot.
+          Add multiple-choice questions first, by hand or from an image or PDF.
         </p>
         <Link
           to="/add"
@@ -139,7 +139,7 @@ export default function Practice({ mode }) {
     )
   } else {
     content = (
-      <div className="mt-6 space-y-6 rounded-2xl border border-line bg-surface p-6 shadow-xs sm:p-8">
+      <div className="mt-6 space-y-6 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-8">
         {isMock ? (
           <div className="rounded-xl border border-line border-l-4 border-l-brand bg-brand-soft/60 p-4 text-sm">
             <p className="flex items-center gap-2 font-bold text-brand-strong">
@@ -177,14 +177,18 @@ export default function Practice({ mode }) {
 
         <div>
           <p className="text-sm font-semibold">Number of questions</p>
-          <div className="mt-2.5 flex flex-wrap gap-2.5">
+          <div
+            className={`mt-2.5 grid gap-2 sm:flex sm:flex-wrap sm:gap-2.5 ${
+              isMock ? 'grid-cols-4' : 'grid-cols-3'
+            }`}
+          >
             {COUNTS[mode].map((value) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => setCount(value)}
                 aria-pressed={count === value}
-                className={`min-h-[48px] min-w-[68px] rounded-xl border px-5 py-2.5 text-sm font-bold tabular-nums transition ${
+                className={`min-h-[46px] rounded-xl border px-2 py-2.5 text-sm font-bold tabular-nums transition sm:min-w-[68px] sm:px-5 ${
                   count === value
                     ? 'border-brand bg-brand text-on-brand shadow-xs'
                     : 'border-line bg-surface text-muted hover:border-brand/40 hover:bg-surface-2 hover:text-ink'

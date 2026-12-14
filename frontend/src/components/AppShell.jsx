@@ -60,8 +60,14 @@ function Brand({ compact = false, showText = true }) {
           >
             Thaling
           </p>
-          <p className="truncate text-[10px] font-bold uppercase tracking-[0.16em] text-brand-strong">
-            RN Board Reviewer
+          <p
+            className={`truncate font-bold uppercase text-brand-strong ${
+              compact
+                ? 'text-[10px] tracking-[0.12em]'
+                : 'text-[10px] tracking-[0.16em]'
+            }`}
+          >
+            {compact ? 'RN Reviewer' : 'RN Board Reviewer'}
           </p>
         </div>
       )}
@@ -129,7 +135,7 @@ export default function AppShell({ onLogout }) {
     }`
 
   const mobileTab = ({ isActive }) =>
-    `flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-semibold transition ${
+    `flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-[10px] font-semibold transition sm:text-[11px] ${
       isActive ? 'text-brand-strong' : 'text-muted hover:text-ink'
     }`
 
@@ -337,16 +343,16 @@ export default function AppShell({ onLogout }) {
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         {/* Mobile Top Header (< 768px, hidden during active exam so QuizRunner owns top bar) */}
         {!immersive && (
-          <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-surface/90 px-4 py-2.5 backdrop-blur md:hidden">
+          <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-surface/90 px-3.5 py-2.5 backdrop-blur md:hidden">
             <Link to="/" className="min-w-0">
               <Brand compact />
             </Link>
-            <div className="flex items-center gap-0.5">
+            <div className="flex shrink-0 items-center gap-0.5">
               <button
                 type="button"
                 onClick={() => setLabsOpen(true)}
                 aria-label="Open normal lab values"
-                className="flex size-11 items-center justify-center rounded-xl text-brand-strong transition hover:bg-surface-2"
+                className="flex size-10 items-center justify-center rounded-xl text-brand-strong transition hover:bg-surface-2"
               >
                 <Icon name="flask" className="size-5" />
               </button>
@@ -354,14 +360,14 @@ export default function AppShell({ onLogout }) {
                 type="button"
                 onClick={toggle}
                 aria-label={themeLabel}
-                className="flex size-11 items-center justify-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink"
+                className="flex size-10 items-center justify-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink"
               >
                 <Icon name={isDark ? 'sun' : 'moon'} className="size-5" />
               </button>
               <NavLink
                 to="/settings"
                 aria-label="Settings"
-                className="flex size-11 items-center justify-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink"
+                className="flex size-10 items-center justify-center rounded-xl text-muted transition hover:bg-surface-2 hover:text-ink"
               >
                 <Icon name="settings" className="size-5" />
               </NavLink>
@@ -373,7 +379,7 @@ export default function AppShell({ onLogout }) {
           className={
             immersive
               ? 'mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-0 md:px-6 md:py-7 lg:px-8 lg:py-8'
-              : 'mx-auto w-full max-w-5xl flex-1 px-4 py-5 pb-28 md:px-7 md:py-8 md:pb-10 lg:px-10 lg:py-10'
+              : 'mx-auto w-full max-w-5xl flex-1 px-3.5 py-5 pb-28 sm:px-4 md:px-7 md:py-8 md:pb-10 lg:px-10 lg:py-10'
           }
         >
           <Outlet
@@ -392,14 +398,14 @@ export default function AppShell({ onLogout }) {
       {!immersive && (
         <nav
           aria-label="Mobile navigation"
-          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface/95 px-1.5 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
         >
           {MOBILE_NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={mobileTab}>
               {({ isActive }) => (
                 <>
                   <span
-                    className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
+                    className={`flex h-7 w-10 items-center justify-center rounded-full transition ${
                       isActive ? 'bg-brand-soft text-brand-strong' : ''
                     }`}
                   >

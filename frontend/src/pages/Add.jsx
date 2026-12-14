@@ -14,7 +14,7 @@ const primaryButton =
 const TABS = [
   { id: 'card', label: 'Flashcard' },
   { id: 'question', label: 'Question' },
-  { id: 'screenshot', label: 'Screenshot AI' },
+  { id: 'ai', label: 'AI Upload' },
 ]
 
 function Notice({ added, noun, subjectId }) {
@@ -388,14 +388,14 @@ export default function Add() {
           </select>
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-2 rounded-xl bg-surface-2 p-1">
+        <div className="mt-5 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1 sm:gap-2">
           {TABS.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
               aria-pressed={tab === item.id}
-              className={`min-h-[44px] rounded-lg py-2.5 text-xs font-semibold transition sm:text-sm ${
+              className={`min-h-[44px] whitespace-nowrap rounded-lg px-1.5 py-2.5 text-xs font-semibold transition sm:text-sm ${
                 tab === item.id
                   ? 'bg-brand text-on-brand shadow-xs'
                   : 'text-muted hover:text-ink'
@@ -406,14 +406,14 @@ export default function Add() {
           ))}
         </div>
 
-        <div className="mt-5 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+        <div className="mt-5 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-6">
           <div hidden={tab !== 'card'}>
             <CardForm subjectId={selected} />
           </div>
           <div hidden={tab !== 'question'}>
             <QuestionForm subjectId={selected} />
           </div>
-          <div hidden={tab !== 'screenshot'}>
+          <div hidden={tab !== 'ai'}>
             <ScreenshotTab subjectId={selected} />
           </div>
         </div>
@@ -429,7 +429,7 @@ export default function Add() {
             Add Content
           </h1>
           <p className="mt-1 text-sm text-muted sm:text-base">
-            Add flashcards, board-style questions, or extract from screenshots.
+            Add flashcards, board-style questions, or generate them from images and PDFs.
           </p>
         </div>
         <Link

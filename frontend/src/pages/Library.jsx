@@ -10,7 +10,7 @@ const MAX_CHOICES = 6
 const LETTERS = 'ABCDEF'
 
 const SOURCE_LABELS = {
-  ai: 'Screenshot',
+  ai: 'AI',
   manual: 'Manual',
   csv: 'CSV',
 }
@@ -18,7 +18,7 @@ const SOURCE_LABELS = {
 const QUESTION_FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'bookmarked', label: 'Bookmarked' },
-  { id: 'ai', label: 'Screenshot' },
+  { id: 'ai', label: 'AI' },
   { id: 'manual', label: 'Manual' },
 ]
 
@@ -292,8 +292,8 @@ function QuestionItem({
   }
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
-      <div className="-mx-5 -mt-5 mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/50 px-5 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
+    <article className="overflow-hidden rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-6">
+      <div className="-mx-4 -mt-4 mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/50 px-4 py-3 sm:-mx-6 sm:-mt-6 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           {showSubject && subjectName && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
@@ -601,7 +601,7 @@ function CardItem({
   }
 
   return (
-    <article className="rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+    <article className="rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           {showSubject && subjectName && (
@@ -1070,7 +1070,7 @@ function SubjectItem({
   }
 
   return (
-    <article className="rounded-2xl border border-line bg-surface p-5 shadow-xs">
+    <article className="rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
@@ -1581,12 +1581,12 @@ export default function Library() {
           />
         )}
 
-        <div className="mt-5 grid grid-cols-3 gap-1.5 rounded-xl bg-surface-2 p-1">
+        <div className="mt-5 grid grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1 sm:gap-1.5">
           <button
             type="button"
             onClick={() => changeTab('questions')}
             aria-pressed={tab === 'questions'}
-            className={`min-h-[44px] rounded-lg px-2 py-2.5 text-xs font-semibold tabular-nums transition sm:text-sm ${
+            className={`min-h-[44px] whitespace-nowrap rounded-lg px-1.5 py-2 text-[11px] font-semibold tabular-nums transition sm:px-2 sm:py-2.5 sm:text-sm ${
               tab === 'questions'
                 ? 'bg-brand text-on-brand shadow-xs'
                 : 'text-muted hover:text-ink'
@@ -1598,7 +1598,7 @@ export default function Library() {
             type="button"
             onClick={() => changeTab('cards')}
             aria-pressed={tab === 'cards'}
-            className={`min-h-[44px] rounded-lg px-2 py-2.5 text-xs font-semibold tabular-nums transition sm:text-sm ${
+            className={`min-h-[44px] whitespace-nowrap rounded-lg px-1.5 py-2 text-[11px] font-semibold tabular-nums transition sm:px-2 sm:py-2.5 sm:text-sm ${
               tab === 'cards'
                 ? 'bg-brand text-on-brand shadow-xs'
                 : 'text-muted hover:text-ink'
@@ -1610,7 +1610,7 @@ export default function Library() {
             type="button"
             onClick={() => changeTab('subjects')}
             aria-pressed={tab === 'subjects'}
-            className={`min-h-[44px] rounded-lg px-2 py-2.5 text-xs font-semibold tabular-nums transition sm:text-sm ${
+            className={`min-h-[44px] whitespace-nowrap rounded-lg px-1.5 py-2 text-[11px] font-semibold tabular-nums transition sm:px-2 sm:py-2.5 sm:text-sm ${
               tab === 'subjects'
                 ? 'bg-brand text-on-brand shadow-xs'
                 : 'text-muted hover:text-ink'

@@ -10,9 +10,11 @@ from app.config import settings
 from app.database import get_db
 from app.models import GenerationLog
 from app.services.gemini import (
+    MAX_CARDS,
     MAX_QUESTIONS,
     GeminiBadOutputError,
     GeminiBusyError,
+    generate_card_drafts,
     generate_drafts,
 )
 
@@ -28,6 +30,11 @@ class DraftOut(BaseModel):
     rationale: str
 
 
+class CardDraftOut(BaseModel):
+    front: str
+    back: str
+
+
 class UsageOut(BaseModel):
     used: int
     limit: int
@@ -36,6 +43,11 @@ class UsageOut(BaseModel):
 
 class GenerateOut(BaseModel):
     drafts: list[DraftOut]
+    usage: UsageOut
+
+
+class GenerateCardsOut(BaseModel):
+    drafts: list[CardDraftOut]
     usage: UsageOut
 
 
@@ -64,20 +76,12 @@ def detect_mime(data: bytes) -> str | None:
         return "image/png"
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "image/webp"
+    if b"%PDF-" in data[:1024]:
+        return "application/pdf"
     return None
 
 
-@router.get("/usage", response_model=UsageOut)
-def usage(db: Session = Depends(get_db)):
-    return get_usage(db)
-
-
-@router.post("/from-image", response_model=GenerateOut)
-def generate_from_image(
-    file: UploadFile = File(...),
-    num_questions: int | None = Form(default=None, ge=1, le=MAX_QUESTIONS),
-    db: Session = Depends(get_db),
-):
+def _check_quota_and_config(db: Session) -> None:
     current = get_usage(db)
     if current.remaining <= 0:
         raise HTTPException(
@@ -90,25 +94,36 @@ def generate_from_image(
             status.HTTP_503_SERVICE_UNAVAILABLE, "AI generation is not configured"
         )
 
-    max_bytes = settings.max_image_mb * 1024 * 1024
-    data = file.file.read(max_bytes + 1)
+
+def _read_and_validate_upload(file: UploadFile) -> tuple[bytes, str]:
+    max_read = max(settings.max_image_mb, settings.max_pdf_mb) * 1024 * 1024
+    data = file.file.read(max_read + 1)
     if not data:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Empty file")
-    if len(data) > max_bytes:
-        raise HTTPException(
-            status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            f"Image is larger than {settings.max_image_mb} MB",
-        )
 
     mime_type = detect_mime(data)
     if mime_type is None:
         raise HTTPException(
             status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            "Only JPEG, PNG, or WEBP images are supported",
+            "Only JPEG, PNG, WEBP images or PDF files are supported",
         )
 
+    limit_mb = (
+        settings.max_pdf_mb if mime_type == "application/pdf" else settings.max_image_mb
+    )
+    label = "PDF" if mime_type == "application/pdf" else "Image"
+    if len(data) > limit_mb * 1024 * 1024:
+        raise HTTPException(
+            status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            f"{label} is larger than {limit_mb} MB",
+        )
+
+    return data, mime_type
+
+
+def _invoke_ai(mime_type: str, fn):
     try:
-        drafts = generate_drafts(data, mime_type, num_questions)
+        return fn()
     except GeminiBusyError:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -120,15 +135,61 @@ def generate_from_image(
             "The AI returned an unreadable answer. Please try again.",
         )
     except errors.APIError as exc:
+        code = getattr(exc, "code", None)
+        if code == 400 and mime_type == "application/pdf":
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Could not read this PDF. Make sure it is not password-protected or corrupted.",
+            )
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY,
-            f"AI service error ({getattr(exc, 'code', 'unknown')})",
+            f"AI service error ({code or 'unknown'})",
         )
+
+
+@router.get("/usage", response_model=UsageOut)
+def usage(db: Session = Depends(get_db)):
+    return get_usage(db)
+
+
+@router.post("/questions", response_model=GenerateOut)
+@router.post("/from-image", response_model=GenerateOut)
+def generate_questions(
+    file: UploadFile = File(...),
+    num_questions: int | None = Form(default=None, ge=1, le=MAX_QUESTIONS),
+    db: Session = Depends(get_db),
+):
+    _check_quota_and_config(db)
+    data, mime_type = _read_and_validate_upload(file)
+    drafts = _invoke_ai(
+        mime_type, lambda: generate_drafts(data, mime_type, num_questions)
+    )
 
     db.add(GenerationLog())
     db.commit()
 
     return GenerateOut(
         drafts=[DraftOut(**d.model_dump()) for d in drafts],
+        usage=get_usage(db),
+    )
+
+
+@router.post("/cards", response_model=GenerateCardsOut)
+def generate_cards(
+    file: UploadFile = File(...),
+    num_cards: int | None = Form(default=None, ge=1, le=MAX_CARDS),
+    db: Session = Depends(get_db),
+):
+    _check_quota_and_config(db)
+    data, mime_type = _read_and_validate_upload(file)
+    drafts = _invoke_ai(
+        mime_type, lambda: generate_card_drafts(data, mime_type, num_cards)
+    )
+
+    db.add(GenerationLog())
+    db.commit()
+
+    return GenerateCardsOut(
+        drafts=[CardDraftOut(**d.model_dump()) for d in drafts],
         usage=get_usage(db),
     )

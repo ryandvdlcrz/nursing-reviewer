@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     gemini_fallback_model: str = "gemini-3.6-flash"
     daily_generation_limit: int = 15
     max_image_mb: int = 5
+    max_pdf_mb: int = 15
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     model_config = SettingsConfigDict(env_file=".env")

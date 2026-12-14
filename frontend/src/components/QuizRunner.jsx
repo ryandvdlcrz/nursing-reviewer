@@ -685,9 +685,9 @@ export default function QuizRunner({
           type="button"
           onClick={confirmChoice}
           disabled={selected === null || busy}
-          className={`${primaryButton} flex-1`}
+          className={`${primaryButton} min-w-0 flex-1 px-3 text-xs sm:text-sm`}
         >
-          {busy ? 'Checking...' : 'Check Answer'}
+          <span className="truncate">{busy ? 'Checking...' : 'Check Answer'}</span>
         </button>
       )
     }
@@ -697,10 +697,10 @@ export default function QuizRunner({
           type="button"
           onClick={advance}
           disabled={busy}
-          className={`${primaryButton} flex-1`}
+          className={`${primaryButton} min-w-0 flex-1 px-3 text-xs sm:text-sm`}
         >
-          {isLast ? 'See Results' : 'Next'}
-          <Icon name="chevronRight" className="size-4" />
+          <span className="truncate">{isLast ? 'See Results' : 'Next'}</span>
+          <Icon name="chevronRight" className="size-4 shrink-0" />
         </button>
       )
     }
@@ -711,9 +711,11 @@ export default function QuizRunner({
             type="button"
             onClick={confirmChoice}
             disabled={busy}
-            className={`${primaryButton} flex-1`}
+            className={`${primaryButton} min-w-0 flex-1 px-3 text-xs sm:text-sm`}
           >
-            {busy ? 'Saving...' : isLast ? 'Submit Exam' : 'Next'}
+            <span className="truncate">
+              {busy ? 'Saving...' : isLast ? 'Submit Exam' : 'Next'}
+            </span>
           </button>
         )
       }
@@ -722,9 +724,9 @@ export default function QuizRunner({
           type="button"
           onClick={advance}
           disabled={busy}
-          className={`${secondaryButton} flex-1 text-brand-strong`}
+          className={`${secondaryButton} min-w-0 flex-1 px-3 text-xs text-brand-strong sm:text-sm`}
         >
-          {isLast ? 'Skip & Finish' : 'Skip'}
+          <span className="truncate">{isLast ? 'Skip & Finish' : 'Skip'}</span>
         </button>
       )
     }
@@ -733,9 +735,9 @@ export default function QuizRunner({
         type="button"
         onClick={advance}
         disabled={busy}
-        className={`${primaryButton} flex-1`}
+        className={`${primaryButton} min-w-0 flex-1 px-3 text-xs sm:text-sm`}
       >
-        {isLast ? 'Finish Exam' : 'Next'}
+        <span className="truncate">{isLast ? 'Finish Exam' : 'Next'}</span>
       </button>
     )
   }
@@ -853,11 +855,11 @@ export default function QuizRunner({
         <div className="mx-auto w-full max-w-[760px] min-w-0">
           {/* Clinical Case Chart Card: Category Header Band + Scenario Stem */}
           <article className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/70 px-4 py-3 sm:px-6">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-strong">
-                  <SubjectIcon subject={subjectName} className="size-3.5" />
-                  {subjectName}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/70 px-3.5 py-2.5 sm:px-6 sm:py-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <span className="inline-flex max-w-[165px] items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-bold text-brand-strong sm:max-w-none sm:px-3">
+                  <SubjectIcon subject={subjectName} className="size-3.5 shrink-0" />
+                  <span className="truncate">{subjectName}</span>
                 </span>
                 <span className="text-xs font-bold uppercase tracking-wider tabular-nums text-muted">
                   Case #{String(index + 1).padStart(2, '0')}
@@ -900,7 +902,7 @@ export default function QuizRunner({
               </div>
             </div>
 
-            <div className="p-5 sm:p-7">
+            <div className="p-4 sm:p-7">
               <p className="whitespace-pre-wrap break-words text-[16px] font-medium leading-[1.7] text-ink sm:text-[18px]">
                 {question.question}
               </p>
@@ -953,37 +955,39 @@ export default function QuizRunner({
                     disabled={isLocked || busy}
                     onClick={() => selectChoice(i)}
                     aria-pressed={isSelected}
-                    className="flex min-h-[52px] min-w-0 flex-1 items-start gap-3.5 px-4 py-3.5 text-left"
+                    className="flex min-h-[52px] min-w-0 flex-1 items-start gap-2.5 px-3 py-3 text-left sm:gap-3.5 sm:px-4 sm:py-3.5"
                   >
                     <span
                       className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition ${badgeClass}`}
                     >
                       {LETTERS[i]}
                     </span>
-                    <span
-                      className={`min-w-0 flex-1 whitespace-pre-wrap break-words pt-0.5 text-[15px] leading-[1.65] sm:text-base ${
-                        isEliminated ? 'line-through decoration-muted/70' : ''
-                      }`}
-                    >
-                      {choice}
+                    <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-3">
+                      <span
+                        className={`min-w-0 flex-1 whitespace-pre-wrap break-words pt-0.5 text-[15px] leading-[1.65] sm:text-base ${
+                          isEliminated ? 'line-through decoration-muted/70' : ''
+                        }`}
+                      >
+                        {choice}
+                      </span>
+                      {isCorrect && (
+                        <span className="inline-flex w-fit shrink-0 items-center gap-1 rounded-full bg-correct-pill px-2.5 py-1 text-xs font-bold text-correct">
+                          <Icon name="check" className="size-3.5" />
+                          Correct
+                        </span>
+                      )}
+                      {isWrongPick && (
+                        <span className="inline-flex w-fit shrink-0 items-center gap-1 rounded-full bg-wrong-pill px-2.5 py-1 text-xs font-bold text-wrong">
+                          <Icon name="x" className="size-3.5" />
+                          Your pick
+                        </span>
+                      )}
+                      {isMockSaved && (
+                        <span className="w-fit shrink-0 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-brand-strong">
+                          Saved
+                        </span>
+                      )}
                     </span>
-                    {isCorrect && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-correct-pill px-2.5 py-1 text-xs font-bold text-correct">
-                        <Icon name="check" className="size-3.5" />
-                        Correct
-                      </span>
-                    )}
-                    {isWrongPick && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-wrong-pill px-2.5 py-1 text-xs font-bold text-wrong">
-                        <Icon name="x" className="size-3.5" />
-                        Your pick
-                      </span>
-                    )}
-                    {isMockSaved && (
-                      <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-brand-strong">
-                        Saved
-                      </span>
-                    )}
                   </button>
 
                   {!isLocked && !busy && (

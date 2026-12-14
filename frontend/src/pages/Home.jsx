@@ -241,7 +241,7 @@ function SubjectCard({
   onDeleted,
 }) {
   return (
-    <article className="rounded-2xl border border-line bg-surface p-5 shadow-xs transition hover:border-brand/40">
+    <article className="rounded-2xl border border-line bg-surface p-4 shadow-xs transition hover:border-brand/40 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <Link
           to={`/library?subject=${subject.subject_id}`}
@@ -293,7 +293,7 @@ function SubjectCard({
           onCancel={onCancelDelete}
         />
       ) : (
-        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-line pt-3">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
           <Link
             to={`/library?subject=${subject.subject_id}`}
             className="text-xs font-semibold text-brand-strong hover:underline"
@@ -435,23 +435,23 @@ export default function Home() {
         </p>
       </div>
 
-      <section className="clinical-hero clinical-hero-grid relative mt-6 overflow-hidden rounded-3xl border p-6 text-hero-ink shadow-sm sm:p-8">
+      <section className="clinical-hero clinical-hero-grid relative mt-5 overflow-hidden rounded-2xl border p-4 text-hero-ink shadow-sm sm:mt-6 sm:rounded-3xl sm:p-8">
         <EcgWave className="pointer-events-none absolute inset-x-0 bottom-0 h-11 w-full text-white/15 dark:text-brand-strong/25" />
 
         <div className="relative z-10 flex items-center justify-between gap-6">
           <div className="min-w-0 flex-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider dark:border dark:border-brand-soft-border dark:bg-brand-soft dark:text-brand-strong">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide sm:px-3 sm:text-xs sm:tracking-wider dark:border dark:border-brand-soft-border dark:bg-brand-soft dark:text-brand-strong">
               <Icon name="stethoscope" className="size-3.5" />
               RN Board Readiness Queue
             </span>
-            <p className="mt-2.5 text-2xl font-extrabold tabular-nums sm:text-3xl">
+            <p className="mt-2.5 text-xl font-extrabold tabular-nums sm:text-3xl">
               {subjects === null
                 ? 'Loading queue...'
                 : summary.totalDue > 0
                   ? `${plural(summary.totalDue, 'card')} due today`
                   : 'All flashcards caught up'}
             </p>
-            <p className="mt-1 text-sm opacity-90">
+            <p className="mt-1 text-xs opacity-90 sm:text-sm">
               {subjects !== null && summary.totalQuestions > 0
                 ? `${plural(summary.totalQuestions, 'board-style question')} ready in your clinical bank.`
                 : 'Build your flashcards and clinical patient scenarios below.'}
@@ -464,36 +464,45 @@ export default function Home() {
           )}
         </div>
 
-        <div className="relative z-10 mt-6 flex flex-wrap gap-2.5">
+        <div
+          className={`relative z-10 mt-5 grid gap-2 sm:mt-6 sm:flex sm:flex-wrap sm:gap-2.5 ${
+            openLabs ? 'grid-cols-3' : 'grid-cols-2'
+          }`}
+        >
           <Link
             to="/study"
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#5B21B6] transition hover:bg-white/90 dark:bg-brand dark:text-on-brand dark:hover:bg-brand-hover"
+            className={`inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#5B21B6] transition hover:bg-white/90 sm:w-auto dark:bg-brand dark:text-on-brand dark:hover:bg-brand-hover ${
+              openLabs ? 'col-span-3' : 'col-span-2'
+            }`}
           >
-            <Icon name="cards" className="size-4" />
+            <Icon name="cards" className="size-4 shrink-0" />
             Start studying
           </Link>
           <Link
             to="/quiz"
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 dark:border-line-strong dark:bg-surface-2/80 dark:text-ink dark:hover:bg-surface-3"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-2 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20 sm:px-5 sm:text-sm dark:border-line-strong dark:bg-surface-2/80 dark:text-ink dark:hover:bg-surface-3"
           >
-            <Icon name="quiz" className="size-4" />
-            Practice quiz
+            <Icon name="quiz" className="size-4 shrink-0" />
+            <span className="sm:hidden">Quiz</span>
+            <span className="hidden sm:inline">Practice quiz</span>
           </Link>
           <Link
             to="/mock"
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 dark:border-line-strong dark:bg-surface-2/80 dark:text-ink dark:hover:bg-surface-3"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-2 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20 sm:px-5 sm:text-sm dark:border-line-strong dark:bg-surface-2/80 dark:text-ink dark:hover:bg-surface-3"
           >
-            <Icon name="timer" className="size-4" />
-            Mock exam
+            <Icon name="timer" className="size-4 shrink-0" />
+            <span className="sm:hidden">Mock</span>
+            <span className="hidden sm:inline">Mock exam</span>
           </Link>
           {openLabs && (
             <button
               type="button"
               onClick={openLabs}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 dark:border-line-strong dark:bg-surface-2/80 dark:text-ink dark:hover:bg-surface-3"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-2 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20 sm:px-4 sm:text-sm dark:border-line-strong dark:bg-surface-2/80 dark:text-ink dark:hover:bg-surface-3"
             >
-              <Icon name="flask" className="size-4" />
-              Lab values
+              <Icon name="flask" className="size-4 shrink-0" />
+              <span className="sm:hidden">Labs</span>
+              <span className="hidden sm:inline">Lab values</span>
             </button>
           )}
         </div>
@@ -525,14 +534,14 @@ export default function Home() {
       {/* Nursing Priority Framework Quick-Reference Strip */}
       <section
         aria-label="Clinical Priority Lenses"
-        className="mt-4 rounded-2xl border border-line bg-surface p-4 shadow-xs"
+        className="mt-4 rounded-2xl border border-line bg-surface p-3.5 shadow-xs sm:p-4"
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-strong">
-            <Icon name="activity" className="size-3.5" />
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-brand-strong">
+            <Icon name="activity" className="size-3.5 shrink-0" />
             Clinical Priority Lenses
           </p>
-          <span className="text-[11px] font-medium text-muted">
+          <span className="hidden text-[11px] font-medium text-muted sm:inline">
             Board triage mindset
           </span>
         </div>
@@ -545,7 +554,7 @@ export default function Home() {
               <span className="shrink-0 rounded-md bg-brand-soft px-2 py-0.5 text-xs font-extrabold text-brand-strong">
                 {lens.key}
               </span>
-              <span className="min-w-0 truncate text-xs font-medium text-ink">
+              <span className="min-w-0 text-xs font-medium leading-snug text-ink">
                 {lens.title}
               </span>
             </div>

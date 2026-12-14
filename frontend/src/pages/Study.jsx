@@ -269,12 +269,12 @@ export default function Study() {
 
         <div className="relative mt-5">
           <div className="overflow-hidden rounded-3xl border border-line border-t-4 border-t-brand bg-surface shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/65 px-5 py-3.5 sm:px-8">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/65 px-4 py-3 sm:px-8 sm:py-3.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {currentSubjectName && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-strong">
-                    <SubjectIcon subject={currentSubjectName} className="size-3.5" />
-                    {currentSubjectName}
+                  <span className="inline-flex max-w-[165px] items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-bold text-brand-strong sm:max-w-none sm:px-3">
+                    <SubjectIcon subject={currentSubjectName} className="size-3.5 shrink-0" />
+                    <span className="truncate">{currentSubjectName}</span>
                   </span>
                 )}
                 <span className="text-xs font-bold uppercase tracking-wider tabular-nums text-muted">
@@ -313,7 +313,7 @@ export default function Study() {
               type="button"
               onClick={() => setFlipped(true)}
               aria-label={flipped ? 'Card, answer shown' : 'Show answer'}
-              className="block min-h-56 w-full p-6 text-left sm:p-9"
+              className="block min-h-56 w-full p-4 text-left sm:p-9"
             >
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
                 Clinical Prompt
@@ -343,14 +343,14 @@ export default function Study() {
 
         <div className="mt-4">
           {flipped ? (
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {RATINGS.map((item) => (
                 <button
                   key={item.value}
                   type="button"
                   disabled={busy}
                   onClick={() => rate(item.value)}
-                  className={`min-h-[50px] rounded-xl py-3 text-sm font-bold transition disabled:opacity-60 ${item.style}`}
+                  className={`min-h-[50px] rounded-xl px-2 py-3 text-xs font-bold transition disabled:opacity-60 sm:text-sm ${item.style}`}
                 >
                   {item.label}
                   <span className="ml-1.5 hidden text-xs opacity-65 md:inline">
@@ -401,7 +401,7 @@ export default function Study() {
           )}
         </div>
 
-        <div>
+        <div className="w-full sm:w-auto">
           <label htmlFor="subject-filter" className="sr-only">
             Subject
           </label>
@@ -409,7 +409,7 @@ export default function Study() {
             id="subject-filter"
             value={subjectId}
             onChange={(event) => changeSubject(event.target.value)}
-            className="min-h-[44px] rounded-xl border border-line bg-input px-4 py-2 text-sm font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+            className="min-h-[44px] w-full rounded-xl border border-line bg-input px-4 py-2 text-sm font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:w-auto"
           >
             <option value="">All subjects</option>
             {subjects.map((subject) => (
